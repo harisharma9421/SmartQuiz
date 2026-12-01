@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" name="viewport"/><meta content="mobile_stack" name="shell-type"/><link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&family=Inter:wght@400;500;600&family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&family=Plus+Jakarta+Sans:wght@100..900&display=swap" rel="stylesheet"/><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config = { darkMode: "class", theme: { extend: { "colors": { "surface-bright": "#f8f9ff", "surface-container": "#e6eeff", "on-tertiary-container": "#fffbff", "primary-fixed": "#e1e0ff", "secondary": "#00687a", "outline-variant": "#c7c4d7", "secondary-container": "#57dffe", "surface-container-highest": "#d5e3fc", "on-primary-fixed-variant": "#2f2ebe", "surface-tint": "#494bd6", "surface-container-lowest": "#ffffff", "on-secondary-container": "#006172", "on-error": "#ffffff", "on-tertiary-fixed-variant": "#653e00", "on-surface-variant": "#464554", "on-error-container": "#93000a", "inverse-primary": "#c0c1ff", "primary-container": "#6063ee", "primary": "#4648d4", "surface-variant": "#d5e3fc", "surface-container-high": "#dce9ff", "surface-container-low": "#eff4ff", "secondary-fixed": "#acedff", "on-tertiary": "#ffffff", "on-primary": "#ffffff", "outline": "#767586", "secondary-fixed-dim": "#4cd7f6", "background": "#f8f9ff", "on-primary-fixed": "#07006c", "inverse-on-surface": "#eaf1ff", "on-background": "#0d1c2e", "error-container": "#ffdad6", "on-secondary-fixed-variant": "#004e5c", "tertiary-container": "#a36700", "on-tertiary-fixed": "#2a1700", "on-primary-container": "#fffbff", "tertiary-fixed-dim": "#ffb95f", "tertiary": "#825100", "on-secondary": "#ffffff", "surface": "#f8f9ff", "tertiary-fixed": "#ffddb8", "error": "#ba1a1a", "surface-dim": "#ccdbf3", "on-secondary-fixed": "#001f26", "primary-fixed-dim": "#c0c1ff", "on-surface": "#0d1c2e", "inverse-surface": "#233144" }, "borderRadius": { "DEFAULT": "0.25rem", "lg": "0.5rem", "xl": "0.75rem", "full": "9999px" }, "spacing": {}, "fontFamily": { "headline": ["Plus Jakarta Sans"], "display": ["Plus Jakarta Sans"], "body": ["Inter"], "label": ["Inter"] }, "fontSize": {} } } }</script><style>@layer base{html,body{width:100vw;margin:0;padding:0;}body{overscroll-behavior:none;}.pb-safe{padding-bottom:env(safe-area-inset-bottom,0px);}.pt-safe{padding-top:env(safe-area-inset-top,0px);}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head><body class="bg-surface font-body text-on-surface flex flex-col min-h-screen"><header class="fixed top-0 w-full z-50 pt-safe bg-surface/80 backdrop-blur-xl shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="h-14 px-3 flex items-center justify-between"><button aria-label="Leave arena" class="min-w-[44px] min-h-[44px] flex items-center justify-center rounded-full text-on-surface hover:bg-surface-container-high transition-colors" onclick="history.back()" type="button"><span class="material-symbols-outlined text-[22px]">arrow_back_ios_new</span></button><div class="flex-1 text-center px-2 truncate"><span class="text-sm font-headline font-bold text-on-surface tracking-tight uppercase">Live Arena Round</span></div><div class="flex items-center gap-1"><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></div></header><main class="flex-1 flex flex-col relative w-full pt-14 pb-safe bg-surface"><div class="flex flex-col w-full px-4 pt-2 pb-6 space-y-4">
+<!-- Arena Status & Match Header -->
+<section class="flex flex-col w-full space-y-2">
+<!-- Top Row: PIN & Live Sync + Streak -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2 bg-surface-container-high px-3 py-1.5 rounded-full shadow-sm">
+<span class="relative flex h-2 w-2">
+<span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary-container opacity-75"></span>
+<span class="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+</span>
+<span class="font-mono text-xs font-semibold tracking-wider text-on-surface">PIN: 482-910</span>
+</div>
+<div class="flex items-center gap-2">
+<!-- Streak Flame Badge -->
+<div class="flex items-center gap-1.5 bg-tertiary-fixed px-3 py-1.5 rounded-full shadow-sm animate-pulse">
+<span class="text-xs">🔥</span>
+<span class="font-headline text-xs font-extrabold tracking-tight text-on-tertiary-fixed">3x Streak</span>
+</div>
+<!-- Rank Indicator -->
+<div class="flex items-center gap-1 bg-surface-container-highest px-2.5 py-1.5 rounded-full">
+<span class="material-symbols-outlined text-[15px] text-primary" style="font-variation-settings: 'FILL' 1;">trending_up</span>
+<span class="font-headline text-xs font-bold text-on-surface">Rank #2</span>
+</div>
+</div>
+</div>
+<!-- Question Tracker Pill -->
+<div class="flex items-center justify-between px-1">
+<div class="flex items-center gap-1.5">
+<span class="bg-primary/10 text-primary px-2.5 py-0.5 rounded-md text-[11px] font-bold font-headline tracking-wide uppercase">
+          Q 3 / 10
+        </span>
+<span class="text-xs text-on-surface-variant font-medium">84 Players Active</span>
+</div>
+<div class="flex items-center gap-1 text-[11px] font-medium text-on-surface-variant">
+<span class="material-symbols-outlined text-[14px] text-tertiary">bolt</span>
+<span class="font-mono font-semibold text-tertiary">Speed Bonus Active</span>
+</div>
+</div>
+</section>
+<!-- Timer Bar & Countdown Header -->
+<section class="flex flex-col w-full space-y-1.5">
+<div class="flex items-center justify-between text-xs px-0.5">
+<div class="flex items-center gap-1 text-on-surface-variant">
+<span class="material-symbols-outlined text-[15px] animate-spin" style="animation-duration: 4s;">hourglass_top</span>
+<span class="font-medium text-[11px]">Time remaining</span>
+</div>
+<!-- Countdown Pill with JetBrains Mono feeling -->
+<div class="bg-secondary-fixed text-on-secondary-fixed px-2.5 py-0.5 rounded-full font-mono text-xs font-bold shadow-sm tracking-tight flex items-center gap-1">
+<span class="material-symbols-outlined text-[13px]">timer</span>
+<span>12s</span>
+</div>
+</div>
+<!-- Dynamic Progress Bar -->
+<div class="w-full h-2.5 bg-surface-container rounded-full overflow-hidden p-0.5 shadow-inner">
+<div class="h-full bg-secondary-container rounded-full transition-all duration-300 shadow-sm" id="quizTimerBar" style="width: 60%;"></div>
+</div>
+</section>
+<!-- Question Prompt Card -->
+<article class="bg-surface-container-lowest rounded-2xl p-5 shadow-md flex flex-col space-y-3 relative overflow-hidden">
+<div class="flex items-center justify-between">
+<span class="text-[10px] font-bold tracking-widest text-primary font-headline uppercase bg-surface-container-low px-2 py-1 rounded">
+        SYSTEMS ARCHITECTURE · DISTRIBUTED CACHING
+      </span>
+<span class="material-symbols-outlined text-surface-tint/40 text-[18px]">psychology</span>
+</div>
+<h2 class="font-headline text-[15px] leading-snug font-bold text-on-surface">
+      In an event-driven microservices architecture, which pattern guarantees that database updates and message publishing succeed atomically without distributed transactions?
+    </h2>
+<div class="flex items-center gap-2 pt-1">
+<span class="inline-flex items-center gap-1 text-[11px] font-mono text-on-surface-variant bg-surface-container-high px-2 py-0.5 rounded">
+<span class="material-symbols-outlined text-[12px] text-primary">terminal</span>
+        Outbox Pattern vs 2PC
+      </span>
+<span class="text-[10px] text-on-surface-variant/80 font-medium">Difficulty: Hard (+600 XP)</span>
+</div>
+</article>
+<!-- Stacked 4 Interactive Answer Tiles -->
+<section aria-label="Answer options" class="flex flex-col w-full space-y-2.5" role="radiogroup">
+<!-- Option A (Active/Selected State) -->
+<button aria-checked="true" class="answer-option relative w-full min-h-[72px] bg-primary-fixed text-on-primary-fixed rounded-xl p-3.5 flex items-center justify-between text-left shadow-md transition-all active:scale-[0.98]" role="radio" type="button">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<div class="w-10 h-10 rounded-lg bg-primary text-on-primary flex items-center justify-center shrink-0 shadow-sm font-bold text-sm">
+          ▲
+        </div>
+<span class="font-headline font-semibold text-xs leading-snug text-on-primary-fixed">
+          Transactional Outbox Pattern with Change Data Capture (CDC)
+        </span>
+</div>
+<!-- Check ring indicator -->
+<div class="w-6 h-6 rounded-full bg-primary flex items-center justify-center shrink-0 text-on-primary shadow-sm">
+<span class="material-symbols-outlined text-[16px] font-bold">check</span>
+</div>
+</button>
+<!-- Option B -->
+<button aria-checked="false" class="answer-option relative w-full min-h-[72px] bg-secondary-fixed text-on-secondary-fixed rounded-xl p-3.5 flex items-center justify-between text-left shadow-sm transition-all active:scale-[0.98]" role="radio" type="button">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<div class="w-10 h-10 rounded-lg bg-secondary text-on-secondary flex items-center justify-center shrink-0 shadow-sm font-bold text-sm">
+          ◆
+        </div>
+<span class="font-headline font-semibold text-xs leading-snug text-on-secondary-fixed">
+          Two-Phase Commit (2PC) over XA Protocol
+        </span>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0 opacity-40">
+<span class="material-symbols-outlined text-[14px]">circle</span>
+</div>
+</button>
+<!-- Option C -->
+<button aria-checked="false" class="answer-option relative w-full min-h-[72px] bg-tertiary-fixed text-on-tertiary-fixed rounded-xl p-3.5 flex items-center justify-between text-left shadow-sm transition-all active:scale-[0.98]" role="radio" type="button">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<div class="w-10 h-10 rounded-lg bg-tertiary text-on-tertiary flex items-center justify-center shrink-0 shadow-sm font-bold text-sm">
+          ●
+        </div>
+<span class="font-headline font-semibold text-xs leading-snug text-on-tertiary-fixed">
+          Dual-Write with Optimistic Retry Loop
+        </span>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0 opacity-40">
+<span class="material-symbols-outlined text-[14px]">circle</span>
+</div>
+</button>
+<!-- Option D -->
+<button aria-checked="false" class="answer-option relative w-full min-h-[72px] bg-surface-container-high text-on-surface rounded-xl p-3.5 flex items-center justify-between text-left shadow-sm transition-all active:scale-[0.98]" role="radio" type="button">
+<div class="flex items-center gap-3 min-w-0 pr-2">
+<div class="w-10 h-10 rounded-lg bg-surface-container-highest text-on-surface flex items-center justify-center shrink-0 shadow-sm font-bold text-sm">
+          ■
+        </div>
+<span class="font-headline font-semibold text-xs leading-snug text-on-surface">
+          Choreographed Saga with Immediate Synchronous RPC
+        </span>
+</div>
+<div class="w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0 opacity-40">
+<span class="material-symbols-outlined text-[14px]">circle</span>
+</div>
+</button>
+</section>
+<!-- Live Player Score Footer / Hud -->
+<section class="w-full bg-surface-container-lowest rounded-2xl p-4 shadow-lg flex flex-col space-y-3">
+<!-- Active Player Score & Bounty -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-2.5 min-w-0">
+<div class="relative shrink-0">
+<div class="w-9 h-9 rounded-full bg-primary-fixed flex items-center justify-center font-headline font-bold text-on-primary-fixed text-xs">
+            AL
+          </div>
+<span class="absolute -bottom-0.5 -right-0.5 w-3 h-3 bg-secondary rounded-full ring-2 ring-surface-container-lowest"></span>
+</div>
+<div class="flex flex-col min-w-0">
+<div class="flex items-center gap-1.5 truncate">
+<span class="font-headline text-xs font-bold text-on-surface">Alex (You)</span>
+<span class="font-mono text-xs font-extrabold text-primary">2,840 pts</span>
+</div>
+<span class="text-[10px] text-tertiary font-semibold tracking-tight">+450 speed bounty pending</span>
+</div>
+</div>
+<!-- Quick Audio & Distraction-free Controls -->
+<div class="flex items-center gap-1 shrink-0">
+<button aria-label="Toggle Sound" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">volume_up</span>
+</button>
+<button aria-label="Distraction Free Mode" class="w-8 h-8 rounded-full bg-surface-container-low text-on-surface flex items-center justify-center hover:bg-surface-container transition-colors" type="button">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+</button>
+</div>
+</div>
+<!-- Opponent Tracker Micro-Feed -->
+<div class="bg-surface-container-low px-3 py-2 rounded-xl flex items-center justify-between text-xs">
+<div class="flex items-center gap-2 truncate">
+<span class="material-symbols-outlined text-[15px] text-error shrink-0">notifications_active</span>
+<span class="text-[11px] text-on-surface-variant truncate">
+          Challenger <strong class="text-on-surface font-semibold">@Maya</strong> right behind:
+        </span>
+</div>
+<span class="font-mono text-xs font-bold text-on-surface shrink-0 ml-1">2,790 pts</span>
+</div>
+</section>
+</div>
+<script>
+  // Simple interactive tile selection logic for tactile touch feedback
+  document.querySelectorAll('.answer-option').forEach(button => {
+    button.addEventListener('click', () => {
+      document.querySelectorAll('.answer-option').forEach(b => {
+        b.setAttribute('aria-checked', 'false');
+        const iconDiv = b.querySelector('.shrink-0:last-child');
+        if (iconDiv) {
+          iconDiv.innerHTML = '<span class="material-symbols-outlined text-[14px]">circle</span>';
+          iconDiv.className = 'w-6 h-6 rounded-full bg-surface-container-highest flex items-center justify-center shrink-0 opacity-40';
+        }
+      });
+      button.setAttribute('aria-checked', 'true');
+      const iconDiv = button.querySelector('.shrink-0:last-child');
+      if (iconDiv) {
+        iconDiv.innerHTML = '<span class="material-symbols-outlined text-[16px] font-bold">check</span>';
+        iconDiv.className = 'w-6 h-6 rounded-full bg-primary flex items-center justify-center shrink-0 text-on-primary shadow-sm';
+      }
+    });
+  });
+</script></main></body></html>

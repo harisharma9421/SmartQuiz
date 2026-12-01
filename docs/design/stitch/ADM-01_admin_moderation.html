@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+
+<html lang="en"><head><meta charset="utf-8"/><meta content="width=device-width, initial-scale=1.0" name="viewport"/><meta content="web_dashboard" name="shell-type"/><link href="https://fonts.googleapis.com" rel="preconnect"/><link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;family=Plus+Jakarta+Sans:wght@600;700;800&amp;family=JetBrains+Mono:wght@500;600&amp;display=swap" rel="stylesheet"/><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/><style>@layer base{html,body{margin:0;padding:0;}body{overscroll-behavior:none;}main>:first-child{margin-top:0!important;}main>:last-child{margin-bottom:0!important;}}::-webkit-scrollbar{display:none;}</style><script src="https://cdn.tailwindcss.com"></script><script id="tailwind-config">tailwind.config={darkMode:"class",theme:{extend:{colors:{"surface-dim":"#ccdbf3","outline":"#767586","surface":"#f8f9ff","secondary":"#00687a","inverse-surface":"#233144","background":"#f8f9ff","surface-container-low":"#eff4ff","primary-fixed":"#e1e0ff","primary-container":"#6063ee","on-tertiary":"#ffffff","tertiary":"#825100","surface-container":"#e6eeff","on-tertiary-fixed-variant":"#653e00","error-container":"#ffdad6","on-secondary-fixed":"#001f26","secondary-container":"#57dffe","primary-fixed-dim":"#c0c1ff","surface-tint":"#494bd6","tertiary-fixed-dim":"#ffb95f","tertiary-fixed":"#ffddb8","on-primary-fixed-variant":"#2f2ebe","surface-container-high":"#dce9ff","surface-variant":"#d5e3fc","surface-container-lowest":"#ffffff","on-surface-variant":"#464554","on-tertiary-fixed":"#2a1700","surface-bright":"#f8f9ff","tertiary-container":"#a36700","on-secondary-fixed-variant":"#004e5c","outline-variant":"#c7c4d7","on-error-container":"#93000a","primary":"#4648d4","secondary-fixed-dim":"#4cd7f6","secondary-fixed":"#acedff","on-primary":"#ffffff","on-background":"#0d1c2e","inverse-on-surface":"#eaf1ff","on-primary-fixed":"#07006c","on-surface":"#0d1c2e","on-error":"#ffffff","error":"#ba1a1a","on-secondary-container":"#006172","on-primary-container":"#fffbff","on-tertiary-container":"#fffbff","inverse-primary":"#c0c1ff","on-secondary":"#ffffff","surface-container-highest":"#d5e3fc"},borderRadius:{DEFAULT:"0.25rem",lg:"0.5rem",xl:"0.75rem",full:"9999px"},spacing:{},fontFamily:{headline:["Plus Jakarta Sans"],display:["Plus Jakarta Sans"],body:["Inter"],label:["Inter"]},fontSize:{}}}}</script></head><body class="bg-background font-body text-on-surface min-h-screen"><aside class="fixed left-0 top-0 h-full w-72 bg-surface-container-lowest z-50 flex flex-col justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex flex-col"><div class="h-16 px-6 flex items-center justify-between bg-surface-container-low"><div class="flex items-center gap-3"><div class="w-9 h-9 rounded-xl bg-primary flex items-center justify-center text-on-primary shadow-sm"><span class="material-symbols-outlined text-[20px]">bolt</span></div><div class="flex flex-col"><span class="text-base font-headline font-extrabold tracking-tight text-on-surface leading-tight">QuizPulse</span><span class="text-[10px] font-semibold tracking-wider uppercase text-primary font-headline">Admin Console</span></div></div><span class="px-2 py-0.5 rounded text-[11px] font-medium bg-surface-container-highest text-on-surface-variant font-mono">v2.4</span></div><nav class="flex flex-col gap-1 p-4" data-active-classes="bg-primary-container text-on-primary-container font-semibold shadow-sm"><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="overview" href="#"><span class="material-symbols-outlined text-[20px]">analytics</span><span>Overview</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="users-and-roles" href="#"><span class="material-symbols-outlined text-[20px]">group</span><span>Users &amp; Roles</span></a><a aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded-lg transition-colors bg-primary-container text-on-primary-container font-semibold shadow-sm" data-path="quiz-moderation" href="#"><span class="material-symbols-outlined text-[20px]">rule</span><span>Quiz Moderation</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="categories" href="#"><span class="material-symbols-outlined text-[20px]">category</span><span>Categories</span></a><a class="flex items-center justify-between px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="abuse-reports" href="#"><div class="flex items-center gap-3"><span class="material-symbols-outlined text-[20px]">report</span><span>Abuse Reports</span></div><span class="px-2 py-0.5 text-xs font-bold rounded-full bg-error text-on-error font-mono leading-none">5</span></a><a class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" data-path="audit-logs" href="#"><span class="material-symbols-outlined text-[20px]">history</span><span>Audit Logs</span></a></nav></div><div class="p-4 flex flex-col gap-3"><div class="p-3 rounded-xl bg-surface-container-low flex flex-col gap-1.5"><div class="flex items-center justify-between"><span class="text-xs font-medium text-on-surface-variant">System Health</span><div class="flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span><span class="text-[11px] font-mono font-semibold text-secondary">LIVE</span></div></div><div class="flex items-baseline justify-between"><span class="text-sm font-bold font-mono text-on-surface">99.98%</span><span class="text-[11px] text-on-surface-variant">Operational</span></div></div><div class="flex items-center gap-3 p-2 rounded-xl bg-surface-container"><div class="w-10 h-10 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[20px]">person</span></div><div class="flex flex-col min-w-0 flex-1"><span class="text-xs font-bold text-on-surface truncate">Sarah Jenkins</span><div class="flex items-center gap-1.5"><span class="px-1.5 py-0.2 rounded text-[10px] font-bold uppercase tracking-wider bg-tertiary-fixed text-on-tertiary-fixed leading-tight font-headline">Superadmin</span></div></div><button class="text-on-surface-variant hover:text-on-surface p-1 rounded-lg transition-colors" title="Sign out" type="button"><span class="material-symbols-outlined text-[18px]">logout</span></button></div></div></aside><div class="pl-72"><header class="fixed top-0 left-72 right-0 h-16 bg-surface-container-lowest/80 backdrop-blur-xl z-40 px-8 flex items-center justify-between shadow-[0_1px_8px_rgba(0,0,0,0.04)]"><div class="flex items-center gap-6 flex-1 max-w-2xl"><div class="relative w-full max-w-md"><span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[20px]">search</span><input class="w-full pl-10 pr-4 py-2 text-xs rounded-xl bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-highest transition-colors font-body" placeholder="Search reports, users, quiz PINs, logs..." type="text"/></div><div class="hidden xl:flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container text-xs text-on-surface-variant"><span class="w-2 h-2 rounded-full bg-primary animate-ping"></span><span class="font-medium text-on-surface">All Systems Nominal</span><span class="text-outline-variant">•</span><span class="font-mono text-[11px]">Node US-East-1</span></div></div><div class="flex items-center gap-4 shrink-0"><div class="flex items-center p-1 rounded-lg bg-surface-container-low"><button class="px-3 py-1 text-xs font-semibold rounded-md bg-surface-container-lowest text-on-surface shadow-sm" type="button">Today</button><button class="px-3 py-1 text-xs font-medium rounded-md text-on-surface-variant hover:text-on-surface transition-colors" type="button">Last 24h</button></div><button class="relative p-2 rounded-xl text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors" type="button"><span class="material-symbols-outlined text-[22px]">notifications</span><span class="absolute top-1.5 right-1.5 w-2.5 h-2.5 rounded-full bg-error"></span></button><button class="flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold hover:bg-primary-container transition-colors shadow-sm" type="button"><span class="material-symbols-outlined text-[18px]">add</span><span>Quick Action</span></button><div class="w-8 h-8 rounded-full bg-primary flex items-center justify-center shrink-0"><span class="material-symbols-outlined text-on-primary text-[18px]">person</span></div></div></header><main class="w-full pt-16 bg-background min-h-screen"><div class="flex flex-col w-full">
+<div class="p-8 flex flex-col gap-8 max-w-[1720px] mx-auto w-full">
+<!-- Header Block -->
+<div class="flex flex-col lg:flex-row lg:items-center justify-between gap-5">
+<div class="flex flex-col gap-1.5">
+<div class="flex items-center gap-2.5">
+<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold uppercase tracking-wider bg-primary-fixed text-on-primary-fixed font-headline">Compliance &amp; Ops</span>
+<span class="text-xs text-on-surface-variant font-mono">Cluster: US-East-Primary</span>
+</div>
+<h1 class="text-3xl font-display font-extrabold text-on-surface tracking-tight">Platform Moderation &amp; Live Analytics</h1>
+<p class="text-sm text-on-surface-variant max-w-2xl">Real-time content compliance, active arena telemetry, and cryptographic platform audit logs.</p>
+</div>
+<div class="flex items-center flex-wrap gap-2.5">
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container text-xs font-semibold shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">download</span>
+<span>Export Report CSV</span>
+</button>
+<button class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-surface-container-lowest text-on-surface hover:bg-surface-container text-xs font-semibold shadow-sm transition-all" type="button">
+<span class="material-symbols-outlined text-[18px] text-on-surface-variant">checklist</span>
+<span>Bulk Action</span>
+</button>
+<div class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-primary text-on-primary text-xs font-bold shadow-sm">
+<span class="w-2 h-2 rounded-full bg-secondary-container animate-pulse"></span>
+<span>Live Feed</span>
+<span class="px-1.5 py-0.5 rounded bg-primary-container text-[10px] font-mono text-on-primary-container">30s</span>
+</div>
+</div>
+</div>
+<!-- Top Metric Bento Row -->
+<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+<!-- Metric 1: Daily Active Learners -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-4">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider font-label">Daily Active Learners</span>
+<span class="text-2xl font-display font-extrabold text-on-surface font-mono">1,842</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-primary">
+<span class="material-symbols-outlined text-[22px]">school</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-1.5 text-xs font-semibold text-secondary">
+<span class="material-symbols-outlined text-[16px]">trending_up</span>
+<span>+12.4%</span>
+<span class="text-on-surface-variant font-normal">vs yesterday</span>
+</div>
+<!-- Sparkline Mini -->
+<svg class="w-20 h-6 stroke-secondary fill-none" viewbox="0 0 80 24">
+<path d="M0,18 Q15,22 30,12 T60,8 T80,4" stroke-linecap="round" stroke-width="2.5"></path>
+</svg>
+</div>
+</div>
+<!-- Metric 2: Quizzes Completed -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-4">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider font-label">Quizzes Completed</span>
+<span class="text-2xl font-display font-extrabold text-on-surface font-mono">14,290</span>
+</div>
+<div class="w-10 h-10 rounded-xl bg-surface-container-low flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">task_alt</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-1.5 text-xs font-semibold text-secondary">
+<span class="material-symbols-outlined text-[16px]">speed</span>
+<span>+8.1%</span>
+<span class="text-on-surface-variant font-normal">peak load handled</span>
+</div>
+<span class="text-[11px] font-mono px-2 py-0.5 rounded bg-surface-container text-on-surface-variant">99.4% pass</span>
+</div>
+</div>
+<!-- Metric 3: Live Rooms Today -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-4">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="text-xs font-semibold text-on-surface-variant uppercase tracking-wider font-label">Live Rooms Today</span>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-display font-extrabold text-on-surface font-mono">64</span>
+<span class="text-xs font-bold text-secondary font-mono">18 ACTIVE NOW</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/40 flex items-center justify-center text-secondary">
+<span class="material-symbols-outlined text-[22px]">podium</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<div class="flex items-center gap-1.5">
+<span class="w-2 h-2 rounded-full bg-secondary animate-ping"></span>
+<span class="text-xs font-medium text-on-surface-variant">0 packet drops • 24ms avg ping</span>
+</div>
+<span class="text-[11px] font-mono font-bold text-secondary bg-surface-container-low px-2 py-0.5 rounded">STABLE</span>
+</div>
+</div>
+<!-- Metric 4: Open Reports Alert -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col justify-between gap-4">
+<div class="flex items-start justify-between">
+<div class="flex flex-col gap-0.5">
+<span class="text-xs font-semibold text-error uppercase tracking-wider font-label">Open Reports</span>
+<div class="flex items-baseline gap-2">
+<span class="text-2xl font-display font-extrabold text-error font-mono">5</span>
+<span class="px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-error text-on-error">Needs Review</span>
+</div>
+</div>
+<div class="w-10 h-10 rounded-xl bg-error-container flex items-center justify-center text-error">
+<span class="material-symbols-outlined text-[22px]">warning</span>
+</div>
+</div>
+<div class="flex items-center justify-between pt-2">
+<span class="text-xs font-medium text-on-surface-variant">2 high-priority DMCA flags</span>
+<span class="text-[11px] font-mono font-semibold text-error bg-error-container/60 px-2 py-0.5 rounded">SLA: 42m left</span>
+</div>
+</div>
+</div>
+<!-- Main Content Split Grid (70% Left, 30% Right) -->
+<div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+<!-- Left Column: Moderation Queue (lg:col-span-8) -->
+<div class="lg:col-span-8 flex flex-col gap-4">
+<!-- Controls & Filters Card -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-4">
+<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-primary text-[24px]">gavel</span>
+<h2 class="text-base font-headline font-bold text-on-surface">Live Moderation Queue</h2>
+<span class="px-2 py-0.5 rounded-full bg-surface-container-high text-on-surface-variant text-xs font-mono font-bold">5 pending</span>
+</div>
+<!-- Segmented Category Filters -->
+<div class="flex items-center p-1 rounded-xl bg-surface-container-low overflow-x-auto text-xs font-medium">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-primary font-bold shadow-sm whitespace-nowrap" type="button">All (5)</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap" type="button">Offensive Content</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap" type="button">DMCA</button>
+<button class="px-3 py-1.5 rounded-lg text-on-surface-variant hover:text-on-surface whitespace-nowrap" type="button">Cheating</button>
+</div>
+</div>
+<div class="flex flex-col sm:flex-row items-center gap-3">
+<div class="relative flex-1 w-full">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-on-surface-variant text-[18px]">filter_list</span>
+<input class="w-full pl-9 pr-4 py-2 text-xs rounded-xl bg-surface-container-low text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:bg-surface-container-high transition-colors font-body" placeholder="Filter by Report ID, Quiz name, or User handle..." type="text"/>
+</div>
+<div class="flex items-center gap-2 w-full sm:w-auto justify-end">
+<button class="px-3 py-2 rounded-xl bg-surface-container-low text-on-surface-variant hover:text-on-surface text-xs font-medium flex items-center gap-1.5" type="button">
+<span class="material-symbols-outlined text-[16px]">sort</span>
+<span>Severity: High First</span>
+</button>
+<button class="p-2 rounded-xl bg-surface-container-low text-on-surface-variant hover:text-on-surface" title="Refresh" type="button">
+<span class="material-symbols-outlined text-[18px]">refresh</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Moderation Data Table -->
+<div class="rounded-2xl bg-surface-container-lowest shadow-sm overflow-hidden flex flex-col">
+<div class="overflow-x-auto">
+<table class="w-full text-left text-xs">
+<thead class="bg-surface-container-low text-on-surface-variant uppercase font-semibold font-label tracking-wider text-[11px]">
+<tr>
+<th class="py-3.5 px-4" scope="col">Report ID</th>
+<th class="py-3.5 px-4" scope="col">Target Quiz / User</th>
+<th class="py-3.5 px-4" scope="col">Violation Details</th>
+<th class="py-3.5 px-4" scope="col">Reporter</th>
+<th class="py-3.5 px-4" scope="col">Status</th>
+<th class="py-3.5 px-4 text-right" scope="col">Actions</th>
+</tr>
+</thead>
+<tbody class="text-on-surface divide-y-0">
+<!-- Row 1: Offensive Content -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-4 font-mono font-bold text-primary whitespace-nowrap">
+                    #REP-8041
+                    <div class="text-[10px] font-normal text-on-surface-variant">2 mins ago</div>
+</td>
+<td class="py-4 px-4 min-w-[200px]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">science</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-on-surface truncate">Advanced Organic Chem Final</span>
+<div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+<span>by @dr_roberts</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] bg-surface-container text-on-surface-variant font-mono">CHEM-301</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 max-w-[220px]">
+<div class="flex flex-col gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error self-start">Offensive Content</span>
+<span class="text-on-surface-variant text-[11px] line-clamp-1">Inappropriate profanity inside Question 4 explanation box.</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">verified_user</span>
+<span class="font-medium">Proctor @maya_lin</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-error-container text-on-error-container">Pending Review</span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-bold transition-colors" type="button">Inspect</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-bold transition-colors" type="button">Resolve</button>
+</div>
+</td>
+</tr>
+<!-- Row 2: Cheating/Collusion Bot -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-low/20">
+<td class="py-4 px-4 font-mono font-bold text-primary whitespace-nowrap">
+                    #REP-8039
+                    <div class="text-[10px] font-normal text-on-surface-variant">8 mins ago</div>
+</td>
+<td class="py-4 px-4 min-w-[200px]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-secondary-fixed/50 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[18px]">smart_toy</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-on-surface truncate">User Account: @speed_runner99</span>
+<div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+<span class="text-error font-mono">120ms Buzzer Anomaly</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 max-w-[220px]">
+<div class="flex flex-col gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary-fixed text-on-secondary-fixed self-start">Cheating / Scripting</span>
+<span class="text-on-surface-variant text-[11px] line-clamp-1">Sub-human response time telemetry triggered across 15 questions.</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">robot_2</span>
+<span class="font-mono text-[11px]">AutoMod Heuristic #4</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-secondary-fixed text-on-secondary-fixed">Investigating</span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-bold transition-colors" type="button">Inspect</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-bold transition-colors" type="button">Freeze</button>
+</div>
+</td>
+</tr>
+<!-- Row 3: Copyright / DMCA -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-4 font-mono font-bold text-primary whitespace-nowrap">
+                    #REP-8035
+                    <div class="text-[10px] font-normal text-on-surface-variant">24 mins ago</div>
+</td>
+<td class="py-4 px-4 min-w-[200px]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">menu_book</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-on-surface truncate">Principles of Microeconomics V2</span>
+<div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+<span>by @econ_tutor_ny</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] bg-surface-container text-on-surface-variant font-mono">ECON-101</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 max-w-[220px]">
+<div class="flex flex-col gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-tertiary-fixed text-on-tertiary-fixed self-start">DMCA Takedown</span>
+<span class="text-on-surface-variant text-[11px] line-clamp-1">Direct reproduction of Pearson 12th Ed chapter quizzes.</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-on-surface-variant">copyright</span>
+<span class="font-medium">Pearson Legal Ops</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-primary-fixed text-on-primary-fixed">Escalated</span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-bold transition-colors" type="button">Inspect</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-error text-on-error hover:bg-error/90 font-bold transition-colors" type="button">Takedown</button>
+</div>
+</td>
+</tr>
+<!-- Row 4: Harassment in Live Arena Chat -->
+<tr class="hover:bg-surface-container-low/60 transition-colors bg-surface-container-low/20">
+<td class="py-4 px-4 font-mono font-bold text-primary whitespace-nowrap">
+                    #REP-8028
+                    <div class="text-[10px] font-normal text-on-surface-variant">41 mins ago</div>
+</td>
+<td class="py-4 px-4 min-w-[200px]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">forum</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-on-surface truncate">Arena Room #LIVE-4418</span>
+<div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+<span>Target: @troll_slayer9</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] bg-secondary-fixed text-on-secondary-fixed font-mono">LIVE CHAT</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 max-w-[220px]">
+<div class="flex flex-col gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-error-container text-error self-start">Arena Chat Abuse</span>
+<span class="text-on-surface-variant text-[11px] line-clamp-1">Repeated toxic spam and targeted insults in live session lobby.</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-secondary">person</span>
+<span class="font-medium">Host @prof_chen</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-error-container text-on-error-container">Pending Review</span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-bold transition-colors" type="button">Inspect</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-bold transition-colors" type="button">Mute 24h</button>
+</div>
+</td>
+</tr>
+<!-- Row 5: Suspicious Quiz Metadata -->
+<tr class="hover:bg-surface-container-low/60 transition-colors">
+<td class="py-4 px-4 font-mono font-bold text-primary whitespace-nowrap">
+                    #REP-8019
+                    <div class="text-[10px] font-normal text-on-surface-variant">1h 14m ago</div>
+</td>
+<td class="py-4 px-4 min-w-[200px]">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-lg bg-surface-container flex items-center justify-center text-primary shrink-0">
+<span class="material-symbols-outlined text-[18px]">terminal</span>
+</div>
+<div class="flex flex-col min-w-0">
+<span class="font-bold text-on-surface truncate">Intro to Python Loops</span>
+<div class="flex items-center gap-1.5 text-[11px] text-on-surface-variant">
+<span>by @anon_dev</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] bg-surface-container text-on-surface-variant font-mono">CS-10</span>
+</div>
+</div>
+</div>
+</td>
+<td class="py-4 px-4 max-w-[220px]">
+<div class="flex flex-col gap-1">
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-surface-container-high text-on-surface-variant self-start">Phishing / External URLs</span>
+<span class="text-on-surface-variant text-[11px] line-clamp-1">Suspicious external bit.ly link placed in Quiz description field.</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<div class="flex items-center gap-1.5">
+<span class="material-symbols-outlined text-[16px] text-primary">security</span>
+<span class="font-mono text-[11px]">URL-Scanner-Worker</span>
+</div>
+</td>
+<td class="py-4 px-4 whitespace-nowrap">
+<span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide bg-secondary-fixed text-on-secondary-fixed">Investigating</span>
+</td>
+<td class="py-4 px-4 text-right whitespace-nowrap">
+<div class="flex items-center justify-end gap-1.5">
+<button class="px-2.5 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-primary font-bold transition-colors" type="button">Inspect</button>
+<button class="px-2.5 py-1.5 rounded-lg bg-primary text-on-primary hover:bg-primary-container font-bold transition-colors" type="button">Resolve</button>
+</div>
+</td>
+</tr>
+</tbody>
+</table>
+</div>
+<!-- Table Footer Pagination Bar -->
+<div class="p-4 bg-surface-container-low flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-on-surface-variant">
+<span class="font-medium">Showing <strong class="text-on-surface font-mono">5</strong> of <strong class="text-on-surface font-mono">5</strong> open reports • <span class="text-secondary font-semibold">42 resolved this week</span></span>
+<div class="flex items-center gap-2">
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant opacity-50 cursor-not-allowed font-medium" disabled="" type="button">Previous</button>
+<button class="px-3 py-1.5 rounded-lg bg-primary text-on-primary font-bold" type="button">1</button>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container-lowest text-on-surface-variant opacity-50 cursor-not-allowed font-medium" disabled="" type="button">Next</button>
+</div>
+</div>
+</div>
+<!-- Real-Time Telemetry Micro-Card -->
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col sm:flex-row items-center justify-between gap-4">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 rounded-xl bg-secondary-fixed/50 flex items-center justify-center text-secondary shrink-0">
+<span class="material-symbols-outlined text-[20px]">bolt</span>
+</div>
+<div class="flex flex-col">
+<span class="text-xs font-bold text-on-surface font-headline">Auto-Heuristic Shield Active</span>
+<span class="text-[11px] text-on-surface-variant">Real-time LLM-assisted toxicity analysis and regex URL quarantines running in 6 Edge clusters.</span>
+</div>
+</div>
+<div class="flex items-center gap-3 shrink-0">
+<span class="text-xs font-mono font-bold text-secondary">Latency: 8.2ms</span>
+<button class="px-3 py-1.5 rounded-lg bg-surface-container hover:bg-surface-container-high text-xs font-bold text-on-surface transition-colors" type="button">Shield Config</button>
+</div>
+</div>
+</div>
+<!-- Right Column: Immutable Audit Log Timeline (lg:col-span-4) -->
+<div class="lg:col-span-4 flex flex-col gap-4">
+<div class="p-5 rounded-2xl bg-surface-container-lowest shadow-sm flex flex-col gap-5">
+<!-- Card Header -->
+<div class="flex items-center justify-between pb-3">
+<div class="flex items-center gap-2.5">
+<div class="w-8 h-8 rounded-xl bg-primary-fixed flex items-center justify-center text-on-primary-fixed">
+<span class="material-symbols-outlined text-[18px]">verified</span>
+</div>
+<div class="flex flex-col">
+<h3 class="text-sm font-headline font-bold text-on-surface">Audit Log</h3>
+<span class="text-[10px] font-mono text-on-surface-variant uppercase tracking-wider">Immutable Ledger</span>
+</div>
+</div>
+<div class="flex items-center gap-1.5 px-2 py-0.5 rounded-md bg-secondary-fixed/40 text-on-secondary-fixed text-[10px] font-mono font-bold">
+<span class="w-1.5 h-1.5 rounded-full bg-secondary"></span>
+<span>LIVE UTC</span>
+</div>
+</div>
+<!-- Timeline Stream -->
+<div class="flex flex-col gap-4 relative">
+<div class="absolute left-3.5 top-3 bottom-3 w-0.5 bg-surface-container"></div>
+<!-- Entry 1 -->
+<div class="flex items-start gap-3 relative">
+<div class="w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-primary flex items-center justify-center text-primary shrink-0 z-10 shadow-xs">
+<span class="material-symbols-outlined text-[14px]">block</span>
+</div>
+<div class="flex flex-col gap-1 flex-1 min-w-0 bg-surface-container-low/70 p-3 rounded-xl">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-on-surface">Sarah J.</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-tertiary-fixed text-on-tertiary-fixed font-headline">Superadmin</span>
+</div>
+<span class="text-[10px] font-mono text-on-surface-variant">14:32:10 UTC</span>
+</div>
+<p class="text-xs text-on-surface leading-relaxed">
+                  Suspended quiz <span class="font-mono font-semibold text-primary">#Q-9912</span> — Plagiarism flag confirmed by admin board.
+                </p>
+<div class="flex items-center gap-2 pt-1 text-[10px] text-on-surface-variant font-mono">
+<span>SHA: 4f9b...a102</span>
+<span>•</span>
+<span>IP: 198.51.100.4</span>
+</div>
+</div>
+</div>
+<!-- Entry 2 -->
+<div class="flex items-start gap-3 relative">
+<div class="w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-secondary flex items-center justify-center text-secondary shrink-0 z-10 shadow-xs">
+<span class="material-symbols-outlined text-[14px]">smart_toy</span>
+</div>
+<div class="flex flex-col gap-1 flex-1 min-w-0 bg-surface-container-low/70 p-3 rounded-xl">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-on-surface">AutoMod Guard</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-secondary-fixed text-on-secondary-fixed font-headline">Bot/System</span>
+</div>
+<span class="text-[10px] font-mono text-on-surface-variant">14:15:04 UTC</span>
+</div>
+<p class="text-xs text-on-surface leading-relaxed">
+                  Flagged user <span class="font-mono font-semibold text-secondary">@speed_runner99</span> for 120ms buzzer latency anomaly in Room #LIVE-102.
+                </p>
+<div class="flex items-center gap-2 pt-1 text-[10px] text-on-surface-variant font-mono">
+<span>Rule: SPEED_DEV_THRES_4</span>
+</div>
+</div>
+</div>
+<!-- Entry 3 -->
+<div class="flex items-start gap-3 relative">
+<div class="w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-primary-container flex items-center justify-center text-primary shrink-0 z-10 shadow-xs">
+<span class="material-symbols-outlined text-[14px]">rule</span>
+</div>
+<div class="flex flex-col gap-1 flex-1 min-w-0 bg-surface-container-low/70 p-3 rounded-xl">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-on-surface">Marcus V.</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-surface-container-high text-on-surface-variant font-headline">Moderator</span>
+</div>
+<span class="text-[10px] font-mono text-on-surface-variant">13:58:22 UTC</span>
+</div>
+<p class="text-xs text-on-surface leading-relaxed">
+                  Approved Category taxonomic update: <span class="font-semibold text-on-surface">"Distributed Computing"</span>.
+                </p>
+<div class="flex items-center gap-2 pt-1 text-[10px] text-on-surface-variant font-mono">
+<span>CatID: #CAT-094</span>
+</div>
+</div>
+</div>
+<!-- Entry 4 -->
+<div class="flex items-start gap-3 relative">
+<div class="w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-tertiary flex items-center justify-center text-tertiary shrink-0 z-10 shadow-xs">
+<span class="material-symbols-outlined text-[14px]">key</span>
+</div>
+<div class="flex flex-col gap-1 flex-1 min-w-0 bg-surface-container-low/70 p-3 rounded-xl">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-on-surface">Sarah J.</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-tertiary-fixed text-on-tertiary-fixed font-headline">Superadmin</span>
+</div>
+<span class="text-[10px] font-mono text-on-surface-variant">13:12:45 UTC</span>
+</div>
+<p class="text-xs text-on-surface leading-relaxed">
+                  Regenerated API host keys for Arena Cluster US-East node pool. Zero dropped sockets.
+                </p>
+<div class="flex items-center gap-2 pt-1 text-[10px] text-on-surface-variant font-mono">
+<span>Rotate: SEC_ED25519</span>
+</div>
+</div>
+</div>
+<!-- Entry 5 -->
+<div class="flex items-start gap-3 relative">
+<div class="w-7 h-7 rounded-full bg-surface-container-lowest border-2 border-outline-variant flex items-center justify-center text-on-surface-variant shrink-0 z-10 shadow-xs">
+<span class="material-symbols-outlined text-[14px]">archive</span>
+</div>
+<div class="flex flex-col gap-1 flex-1 min-w-0 bg-surface-container-low/70 p-3 rounded-xl">
+<div class="flex items-center justify-between gap-1">
+<div class="flex items-center gap-1.5">
+<span class="text-xs font-bold text-on-surface">System Sentinel</span>
+<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold uppercase bg-surface-container-high text-on-surface-variant font-headline">System</span>
+</div>
+<span class="text-[10px] font-mono text-on-surface-variant">12:00:00 UTC</span>
+</div>
+<p class="text-xs text-on-surface leading-relaxed">
+                  Daily automated snapshot archived to Glacier Cold Vault with Merkle proof.
+                </p>
+<div class="flex items-center gap-2 pt-1 text-[10px] text-on-surface-variant font-mono">
+<span>Digest: 9e32f...644a</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Bottom Action Link -->
+<a class="mt-2 flex items-center justify-between p-3 rounded-xl bg-surface-container-low hover:bg-surface-container text-xs font-bold text-primary transition-all group" href="#">
+<span class="flex items-center gap-2">
+<span class="material-symbols-outlined text-[18px]">history_edu</span>
+<span>View Full Audit Vault (1,492 logs)</span>
+</span>
+<span class="material-symbols-outlined text-[18px] group-hover:translate-x-1 transition-transform">arrow_forward</span>
+</a>
+</div>
+<!-- Moderation Quick Guide Widget -->
+<div class="p-5 rounded-2xl bg-gradient-to-br from-surface-container-lowest to-surface-container-low shadow-sm flex flex-col gap-3">
+<div class="flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary text-[20px]">format_image_left</span>
+<span class="text-xs font-bold text-on-surface font-headline">Compliance SLA Guarantee</span>
+</div>
+<p class="text-xs text-on-surface-variant leading-relaxed">
+            All user-submitted reports must be reviewed within <strong>60 minutes</strong>. Unreviewed DMCA notifications escalate automatically to platform legal counsel.
+          </p>
+<div class="flex items-center justify-between pt-1">
+<span class="text-[11px] font-mono text-on-surface-variant">Average Resolution: <strong>14.2 min</strong></span>
+<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-secondary-fixed text-on-secondary-fixed font-mono">98.9% SLA Met</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div></main></div></body></html>
