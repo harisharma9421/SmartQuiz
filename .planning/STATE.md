@@ -7,5 +7,5 @@
   - `BLK-002`: Docker Desktop not installed
   - `BLK-003`: GitHub CLI (`gh`) / remote repo not configured
   - `BLK-004`: PostgreSQL 18.3 credentials & `quizpulse` DB not yet confirmed
-- **Last Action:** Categorized codebase into `docs/`, `client/`, and `server/`, consolidated shared contracts into `server/src/shared/`, removed obsolete Stitch HTML files and redundant docs, and updated all imports/configs.
+- **Last Action:** Categorized `client/src/pages/` into 7 domain folders (`public/`, `auth/`, `live/`, `student/`, `account/`, `instructor/`, `admin/`), moved `.env.example` into `client/` & `server/`, inlined `tsconfig.base.json`, and removed root clutter.
 - **Next Action:** Resolve `QP-007` (PostgreSQL `DATABASE_URL` + Redis), run `prisma migrate dev` + `prisma:seed`, and run live Playwright E2E verification.

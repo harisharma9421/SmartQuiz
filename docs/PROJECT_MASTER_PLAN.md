@@ -71,7 +71,7 @@ quizpulse/
 | **Member 5** | Socket.IO multiplayer, Redis, BullMQ, gamification, leaderboards, integration & QA | `feature/realtime-gamification` |
 
 ### Shared Coordination Rules
-- Centralize all request/response contracts, Zod validators, and Socket.IO event payloads in `packages/shared`.
+- Centralize all request/response contracts, Zod validators, and Socket.IO event payloads in `server/src/shared/` (consumed in `client/` via `@quizpulse/shared`).
 - Never let independent branches invent diverging API shapes or duplicate business logic.
 - Coordinate all Prisma schema changes and migrations through `feature/backend-api` and `docs/DATABASE_DESIGN.md`.
 

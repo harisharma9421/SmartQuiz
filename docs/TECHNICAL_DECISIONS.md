@@ -36,7 +36,7 @@
 - **Date:** 2026-12-01
 - **Status:** Accepted
 - **Context:** Stitch MCP generates static HTML/CSS prototypes and screenshots via remote RPC.
-- **Decision:** Use Stitch exclusively during design/refinement phases (`docs/UI_UX_DESIGN_SYSTEM.md`, `docs/FRONTEND_PAGE_MAP.md`) and translate exported designs into clean React + Tailwind + `shadcn/ui`-style components. Do not include any MCP package in runtime `package.json`.
+- **Decision:** Use Stitch exclusively during design/refinement phases (`docs/UI_UX_DESIGN_SYSTEM.md`) and translate exported designs into clean React + Tailwind + `shadcn/ui`-style components. Do not include any MCP package in runtime `package.json`.
 - **Consequences:** Production bundle stays lean, typed, accessible, and decoupled from design tooling.
 
 ## ADR-006: Prisma v6 (`prisma-client-js`) & Repository Encapsulation

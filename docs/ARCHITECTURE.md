@@ -172,7 +172,7 @@ stateDiagram-v2
 | --- | --- | --- |
 | **Password Security** | Argon2id (`memoryCost: 19456`, `timeCost: 2`, `parallelism: 1`) | `argon2` package in `auth.service.ts` |
 | **Transport & Headers** | Strict CSP, HSTS (prod), no-sniff, frameguard | `helmet()` middleware + strict CORS allowlist |
-| **Input Validation** | Reject unknown fields & malformed payloads | Zod schemas from `packages/shared` via `validate()` middleware |
+| **Input Validation** | Reject unknown fields & malformed payloads | Zod schemas from `server/src/shared` via `validate()` middleware |
 | **Rate Limiting** | Auth (`10 req / 15m`), Join PIN (`20 req / 5m`), General API (`120 req / min`) | `express-rate-limit` backed by Redis store (memory fallback in unit tests) |
 | **Observability** | Structured JSON logs with `requestId` correlation | `pino` + `pino-http` + `/api/v1/health` (PG + Redis readiness) |
 | **Error Handling** | Normalized `AppError` hierarchy; zero stack traces in production | Global Express error middleware |

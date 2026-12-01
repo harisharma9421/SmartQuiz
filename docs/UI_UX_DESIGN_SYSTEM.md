@@ -27,21 +27,23 @@
 
 ## 2. Implemented React Pages (`client/src/pages/`)
 
-| Route | Component | Access | Purpose |
+Pages are organized into 7 domain folders (`public/`, `auth/`, `live/`, `student/`, `account/`, `instructor/`, `admin/`):
+
+| Route | Component (`client/src/pages/...`) | Access | Purpose |
 | --- | --- | --- | --- |
-| `/` | `LandingPage.tsx` | Public | Hero, 6-box segmented PIN quick-join, live arenas ticker, category-filtered quiz grid |
-| `/explore` | `ExplorePage.tsx` | Public | Searchable, filterable quiz catalog |
-| `/quizzes/:id` | `QuizDetailPage.tsx` | Public | Quiz metadata, start self-paced drill, host live room, content reporting |
-| `/join` | `JoinRoomPage.tsx` | Public | 6-digit PIN lookup + nickname entry |
-| `/live/:pin` | `LiveArenaPage.tsx` | Public / Auth | Socket.IO live lobby, host control deck, geometric tile arena, leaderboard, podium |
-| `/leaderboards` | `LeaderboardsPage.tsx` | Public | Global & weekly XP rankings |
-| `/login`, `/register`, `/forgot-password`, `/reset-password` | `LoginPage.tsx`, `RegisterPage.tsx`, `ForgotPasswordPage.tsx`, `ResetPasswordPage.tsx` | Guest | Auth & password recovery |
-| `/dashboard` | `StudentDashboardPage.tsx` | Auth | XP progress, streak card, 30-day accuracy ring, active attempt resume/discard, recommended quizzes |
-| `/attempts` | `AttemptsHistoryPage.tsx` | Auth | Attempt history & resume/review actions |
-| `/play/:attemptId` | `SelfPacedPlayerPage.tsx` | Auth | Distraction-free exam arena, server-synced timer, 2x2 options, question matrix, submit modal |
-| `/attempts/:attemptId/review` | `AttemptReviewPage.tsx` | Auth | Score summary, XP earned, per-question correctness & explanations |
-| `/achievements` | `AchievementsPage.tsx` | Auth | Badge showcase & XP transaction ledger |
-| `/analytics` | `StudentAnalyticsPage.tsx` | Auth | 90-day category mastery breakdown |
-| `/profile`, `/notifications` | `ProfilePage.tsx`, `NotificationsPage.tsx` | Auth | Profile/password settings & notification inbox |
-| `/instructor`, `/instructor/quizzes`, `/instructor/quizzes/:id/edit`, `/instructor/quizzes/:id/analytics`, `/instructor/question-bank` | `InstructorDashboardPage.tsx`, `InstructorQuizzesPage.tsx`, `QuizBuilderPage.tsx`, `QuizAnalyticsPage.tsx`, `QuestionBankPage.tsx` | `INSTRUCTOR`, `ADMIN` | Quiz management, split-pane question builder, reusable bank, diagnostics |
-| `/admin`, `/admin/users` | `AdminConsolePage.tsx` | `ADMIN` | Platform KPIs, moderation queue, audit log timeline, users/roles, quiz moderation, categories |
+| `/` | `public/LandingPage.tsx` | Public | Hero, 6-box segmented PIN quick-join, live arenas ticker, category-filtered quiz grid |
+| `/explore` | `public/ExplorePage.tsx` | Public | Searchable, filterable quiz catalog |
+| `/quizzes/:id` | `public/QuizDetailPage.tsx` | Public | Quiz metadata, start self-paced drill, host live room, content reporting |
+| `/leaderboards` | `public/LeaderboardsPage.tsx` | Public | Global & weekly XP rankings |
+| `/join` | `live/JoinRoomPage.tsx` | Public | 6-digit PIN lookup + nickname entry |
+| `/live/:pin` | `live/LiveArenaPage.tsx` | Public / Auth | Socket.IO live lobby, host control deck, geometric tile arena, leaderboard, podium |
+| `/login`, `/register`, `/forgot-password`, `/reset-password` | `auth/LoginPage.tsx`, `auth/RegisterPage.tsx`, `auth/ForgotPasswordPage.tsx`, `auth/ResetPasswordPage.tsx` | Guest | Auth & password recovery |
+| `/dashboard` | `student/StudentDashboardPage.tsx` | Auth | XP progress, streak card, 30-day accuracy ring, active attempt resume/discard, recommended quizzes |
+| `/attempts` | `student/AttemptsHistoryPage.tsx` | Auth | Attempt history & resume/review actions |
+| `/play/:attemptId` | `student/SelfPacedPlayerPage.tsx` | Auth | Distraction-free exam arena, server-synced timer, 2x2 options, question matrix, submit modal |
+| `/attempts/:attemptId/review` | `student/AttemptReviewPage.tsx` | Auth | Score summary, XP earned, per-question correctness & explanations |
+| `/achievements` | `student/AchievementsPage.tsx` | Auth | Badge showcase & XP transaction ledger |
+| `/analytics` | `student/StudentAnalyticsPage.tsx` | Auth | 90-day category mastery breakdown |
+| `/profile`, `/notifications` | `account/ProfilePage.tsx`, `account/NotificationsPage.tsx` | Auth | Profile/password settings & notification inbox |
+| `/instructor`, `/instructor/quizzes`, `/instructor/quizzes/:id/edit`, `/instructor/quizzes/:id/analytics`, `/instructor/question-bank` | `instructor/InstructorDashboardPage.tsx`, `instructor/InstructorQuizzesPage.tsx`, `instructor/QuizBuilderPage.tsx`, `instructor/QuizAnalyticsPage.tsx`, `instructor/QuestionBankPage.tsx` | `INSTRUCTOR`, `ADMIN` | Quiz management, split-pane question builder, reusable bank, diagnostics |
+| `/admin`, `/admin/users` | `admin/AdminConsolePage.tsx` | `ADMIN` | Platform KPIs, moderation queue, audit log timeline, users/roles, quiz moderation, categories |
