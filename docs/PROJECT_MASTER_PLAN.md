@@ -2,8 +2,8 @@
 
 > **Project Name:** QuizPulse  
 > **Project Type:** Online Quiz & Gamification Platform  
-> **Architecture:** TypeScript Modular Monolith (`apps/web`, `apps/api`, `packages/shared`)  
-> **Current Phase:** Phase 0 — Discovery (Awaiting Approval to Start Phase 1)  
+> **Architecture:** TypeScript Modular Monolith (`docs/`, `client/`, `server/`)  
+> **Current Phase:** Phases 4–8 Implementation Verified In-Memory (Awaiting PostgreSQL/Redis Live Provisioning)  
 > **Last Updated:** 2026-12-01
 
 ---
@@ -33,21 +33,16 @@ QuizPulse is a scalable, responsive, multi-role educational SaaS platform inspir
 
 ---
 
-## 3. Target Monorepo Architecture
+## 3. Repository Architecture (3-Folder Structure)
 
 ```text
 quizpulse/
-├── apps/
-│   ├── web/                  # React + Vite + Tailwind + shadcn/ui SPA
-│   └── api/                  # Express + Prisma + Socket.IO + BullMQ backend
-├── packages/
-│   └── shared/               # Shared Zod schemas, API DTOs, Socket event types, role/question enums
-├── docs/                     # Architecture, DB, Design System, API, Progress & QA reports
-├── tests/                    # Cross-stack integration, Playwright E2E, k6 performance tests
-└── docker-compose.yml        # PostgreSQL + Redis + API + Web orchestration
+├── docs/                     # Architecture, DB, Design System, API, Progress & ADRs
+├── client/                   # React + Vite + Tailwind CSS SPA
+└── server/                   # Express + Prisma + Socket.IO + BullMQ backend & shared contracts (src/shared)
 ```
 
-### Backend Modules (`apps/api/src/modules/`)
+### Backend Modules (`server/src/modules/`)
 1. `auth` — Registration, login, logout, refresh token rotation, password reset
 2. `users` — Profiles, account settings, avatar/preferences
 3. `roles` — Role definitions (`STUDENT`, `INSTRUCTOR`, `ADMIN`) and RBAC guards

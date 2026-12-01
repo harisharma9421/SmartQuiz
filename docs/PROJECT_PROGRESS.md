@@ -24,6 +24,8 @@
   - Built all 14 backend module endpoints (`auth`, `users`, `roles`, `quizzes`, `questions`, `question-bank`, `attempts`, `scoring`, `sessions` + Socket.IO `/live` coordinator, `gamification`, `leaderboard`, `analytics`, `notifications`, `admin`).
 - **Pending Live Environment Verification (`QP-007`):**
   - `BLK-001`: **Redis not installed or running** (`localhost:6379` unreachable). Live Socket.IO room coordinator operates in single-node fallback until Redis is provisioned.
+  - `BLK-002`: **Docker not installed** (blocks containerized Redis/deploy packaging).
+  - `BLK-003`: **GitHub CLI (`gh`) / remote repository not configured**.
   - `BLK-004`: **PostgreSQL 18.3 credentials / `quizpulse` DB** needed to execute `prisma migrate dev` and `prisma db seed`.
 
 ---
@@ -34,13 +36,13 @@ Statuses: `BACKLOG` | `READY` | `IN_PROGRESS` | `IN_REVIEW` | `BLOCKED` | `TESTI
 
 | Task ID | Description | Module | Priority | Owner | Dependencies | Status | Acceptance Criteria | Test Status |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| `QP-000` | Phase 0 Environment, Tooling & Repo Discovery | PM / Architecture | P0 | Lead | — | `COMPLETED` | Phase 0 baseline docs verified | Verified |
-| `QP-001` | Initialize Git repository, `.gitignore` & branching workflow | DevOps / PM | P0 | Lead / All | `QP-000` | `COMPLETED` | `git init -b main`, `.gitignore`, `.gitattributes`, commits created | Verified |
+| `QP-000` | Phase 0 Environment, Tooling & Repo Discovery | PM / Architecture | P0 | Lead | — | `COMPLETED` | Phase 0 baseline discovery complete | Verified |
+| `QP-001` | Initialize Git repository, `.gitignore` & 3-folder structure | DevOps / PM | P0 | Lead / All | `QP-000` | `COMPLETED` | `docs/`, `client/`, `server/` layout + `.gitignore` | Verified |
 | `QP-002` | Author HLD, LLD & System Architecture specifications | Architecture | P0 | Member 4 & 5 | `QP-000` | `COMPLETED` | `docs/ARCHITECTURE.md` complete | N/A |
-| `QP-003` | Design normalized database schema & ER diagram (19+ entities) | Database | P0 | Member 4 | `QP-002` | `COMPLETED` | 21 entities, 11 enums, `schema.prisma` | Prisma generate passed |
-| `QP-004` | Finalize REST API contracts, Socket.IO events & shared TS types | Shared / API | P0 | Member 4 & 1 | `QP-003` | `COMPLETED` | `docs/API_DOCUMENTATION.md` & `@quizpulse/shared` | 6/6 shared tests passing |
-| `QP-005` | Define Frontend Page Map & Stitch Design System | UI/UX Design | P0 | Member 1 | `QP-002` | `COMPLETED` | Stitch design system + 30 routes mapped | Visual Review |
-| `QP-006` | Generate & refine all Stitch screens | UI/UX Design | P0 | Member 1, 2, 3 | `QP-005` | `IN_PROGRESS` | 6 flagship Stitch screens exported; 24 secondary screens remaining | 6 exported |
+| `QP-003` | Design normalized database schema & ER diagram (19+ entities) | Database | P0 | Member 4 | `QP-002` | `COMPLETED` | 21 entities, 11 enums, `server/prisma/schema.prisma` | Prisma generate passed |
+| `QP-004` | Finalize REST API contracts, Socket.IO events & shared TS types | Shared / API | P0 | Member 4 & 1 | `QP-003` | `COMPLETED` | `docs/API_DOCUMENTATION.md` & `server/src/shared/` | 6/6 shared tests passing |
+| `QP-005` | Define Frontend Page Map & Stitch Design System | UI/UX Design | P0 | Member 1 | `QP-002` | `COMPLETED` | Design system & routes documented in `UI_UX_DESIGN_SYSTEM.md` | Visual Review |
+| `QP-006` | Convert Stitch UIs to React Frontend (`client/`) | UI/UX Design | P0 | Member 1, 2, 3 | `QP-005` | `COMPLETED` | All 6 flagship Stitch designs + supporting views converted to React | 5/5 UI tests passing |
 | `QP-007` | Provision Redis (`6379`) & configure `quizpulse` PostgreSQL DB | Infrastructure | P0 | Member 5 | `QP-000` | `BLOCKED` | Local PG `quizpulse` DB & Redis reachable | Blocked (`BLK-001`, `BLK-004`) |
 | `QP-008` | Scaffold monorepo, Prisma, Express, Socket.IO, BullMQ | Foundation | P0 | Member 1 & 4 | `QP-001`, `QP-004`, `QP-007` | `IN_PROGRESS` | Builds/typechecks/Swagger pass; awaiting `QP-007` for live migration | Build & Smoke passing |
 | `QP-009` | Implement Auth, Refresh Token Rotation, Argon2id & RBAC | Auth / Roles | P0 | Member 4 & 1 | `QP-008` | `IN_PROGRESS` | Auth/RBAC + Login/Register/Reset UI pass unit/Supertest tests | 5/5 auth tests passing |

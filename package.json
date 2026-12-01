@@ -2,20 +2,20 @@
   "name": "quizpulse",
   "version": "1.0.0",
   "private": true,
-  "description": "QuizPulse — Online Quiz & Gamification SaaS Platform",
+  "description": "QuizPulse — Online Quiz & Gamification Platform",
   "workspaces": [
-    "packages/*",
-    "apps/*"
+    "client",
+    "server"
   ],
   "scripts": {
-    "dev:api": "npm run dev --workspace=@quizpulse/api",
-    "dev:web": "npm run dev --workspace=@quizpulse/web",
-    "build": "npm run build --workspace=@quizpulse/shared && npm run build --workspace=@quizpulse/api && npm run build --workspace=@quizpulse/web",
-    "typecheck": "npm run typecheck --workspace=@quizpulse/shared && npm run typecheck --workspace=@quizpulse/api && npm run typecheck --workspace=@quizpulse/web",
-    "test": "npm run test --workspace=@quizpulse/shared && npm run test --workspace=@quizpulse/api && npm run test --workspace=@quizpulse/web",
-    "prisma:generate": "npm run prisma:generate --workspace=@quizpulse/api",
-    "prisma:migrate": "npm run prisma:migrate --workspace=@quizpulse/api",
-    "prisma:seed": "npm run prisma:seed --workspace=@quizpulse/api"
+    "dev:server": "npm run dev --workspace=@quizpulse/server",
+    "dev:client": "npm run dev --workspace=@quizpulse/client",
+    "build": "npm run build --workspace=@quizpulse/server && npm run build --workspace=@quizpulse/client",
+    "typecheck": "npm run typecheck --workspace=@quizpulse/server && npm run typecheck --workspace=@quizpulse/client",
+    "test": "npm run test --workspace=@quizpulse/server && npm run test --workspace=@quizpulse/client",
+    "prisma:generate": "npm run prisma:generate --workspace=@quizpulse/server",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@quizpulse/server",
+    "prisma:seed": "npm run prisma:seed --workspace=@quizpulse/server"
   },
   "engines": {
     "node": ">=22.0.0",

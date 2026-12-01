@@ -3,22 +3,22 @@
 > **Version:** 1.0.0  
 > **Phase:** Phase 1 — Architecture & Planning (`QP-002`)  
 > **Last Updated:** 2026-12-01  
-> **Architecture Pattern:** TypeScript Modular Monolith (`apps/web`, `apps/api`, `packages/shared`)
+> **Architecture Pattern:** TypeScript Modular Monolith (`docs/`, `client/`, `server/`)
 
 ---
 
 ## 1. High-Level Design (HLD)
 
-QuizPulse is structured as a **three-package npm workspace monorepo** with a single deployable backend API/WebSocket service (`apps/api`), a single-page React client (`apps/web`), and a shared contract package (`packages/shared`).
+QuizPulse is structured as a **clean three-folder workspace** (`docs/`, `client/`, `server/`) with a single deployable Express/Socket.IO backend (`server/`), a React SPA (`client/`), and shared TypeScript/Zod contracts (`server/src/shared/`).
 
 ```mermaid
 flowchart TB
     subgraph Clients["Client Layer (SPA + Responsive Mobile/Tablet/Desktop)"]
-        Web["apps/web (React + Vite + Tailwind + shadcn/ui)"]
+        Web["client/ (React + Vite + Tailwind CSS)"]
         WSClient["Socket.IO Client (/live namespace)"]
     end
 
-    subgraph Edge["Express + Socket.IO Gateway (apps/api)"]
+    subgraph Edge["Express + Socket.IO Gateway (server/)"]
         HTTP["REST API (/api/v1/*) + Swagger (/api/docs)"]
         MW["Helmet · CORS · Pino · Rate Limiter · Zod · Auth/RBAC"]
         WS["Socket.IO Server + JWT Handshake + @socket.io/redis-adapter"]
@@ -54,11 +54,11 @@ flowchart TB
 1. **Single Source of Truth in PostgreSQL:** Permanent user records, quiz definitions, questions, attempts, answers, XP ledger entries, achievements, notifications, moderation reports, and audit logs reside in PostgreSQL 18.3.
 2. **Ephemeral Speed in Redis:** Live multiplayer room snapshots, per-question timer deadlines, idempotency locks (`SET NX PX`), Socket.IO cross-worker pub/sub, BullMQ job queues, and live/weekly leaderboard sorted sets live in Redis.
 3. **Zero Client Trust:** Clients never receive `isCorrect`, `correctOptionIds`, or `explanation` before submission/question reveal. All clocks, scoring, streak multipliers, and XP allocations are evaluated server-side.
-4. **Shared Contracts (`packages/shared`):** Every Zod validation schema, request/response DTO, enum, scoring constant, and Socket.IO event map is exported from `packages/shared` so frontend and backend stay type-locked.
+4. **Shared Contracts (`server/src/shared`):** Every Zod validation schema, request/response DTO, enum, scoring constant, and Socket.IO event map is exported from `server/src/shared` (`@quizpulse/shared` alias in `client/`) so frontend and backend stay type-locked.
 
 ---
 
-## 2. Backend Modular Monolith Boundaries (`apps/api/src/modules/`)
+## 2. Backend Modular Monolith Boundaries (`server/src/modules/`)
 
 Each module owns its **routes/controller**, **service**, **repository**, and **module-local helpers**. Cross-module reads/writes go through exported module service interfaces or Prisma transactions coordinated by the orchestrating service—never direct cross-module table poaching when invariants must be preserved.
 
@@ -71,7 +71,7 @@ Each module owns its **routes/controller**, **service**, **repository**, and **m
 | 5 | `questions` | Quiz-scoped questions (`MCQ`, `TRUE_FALSE`, `MULTI_SELECT`), options, ordering | `Question`, `QuestionOption` | `quizzes` |
 | 6 | `question-bank` | Reusable instructor bank items, filtering, cloning into quizzes | `QuestionBankItem`, `QuestionBankOption` | `quizzes`, `questions` |
 | 7 | `attempts` | Self-paced attempt start, active recovery, idempotent answer upsert, finalize, review | `Attempt`, `AttemptAnswer` | `quizzes`, `questions`, `scoring`, `gamification` |
-| 8 | `scoring` | Pure deterministic evaluation for `MCQ`/`TRUE_FALSE`/`MULTI_SELECT`, time-bonus, streak multiplier | — (stateless domain engine) | `packages/shared` |
+| 8 | `scoring` | Pure deterministic evaluation for `MCQ`/`TRUE_FALSE`/`MULTI_SELECT`, time-bonus, streak multiplier | — (stateless domain engine) | `server/src/shared` |
 | 9 | `sessions` | Live multiplayer room creation, 6-digit PIN, lobby, synchronized question loop, reconnect | `LiveSession`, `SessionParticipant`, `SessionAnswer` | `quizzes`, `scoring`, `gamification`, `leaderboard` |
 | 10 | `gamification` | Transactional `XpTransaction` ledger, level calculation, badges/achievements, daily streaks | `XpTransaction`, `Achievement`, `UserAchievement`, `UserStreak` | `notifications` |
 | 11 | `leaderboard` | Live session ZSETs, weekly rolling ZSETs, global all-time ranking | — (Redis ZSET + PG `User.totalXp`) | `users`, `gamification` |

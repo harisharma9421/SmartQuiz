@@ -4,18 +4,18 @@
 
 ---
 
-## ADR-001: Modular Monolithic Architecture First
+## ADR-001: 3-Folder Modular Monolithic Architecture (`docs/`, `client/`, `server/`)
 - **Date:** 2026-12-01
 - **Status:** Accepted
-- **Context:** QuizPulse has 14 domain areas including real-time Socket.IO multiplayer and async gamification jobs. Over-engineering with microservices, Kafka, or Kubernetes early would slow delivery and add operational complexity.
-- **Decision:** Structure the backend as a **TypeScript modular monolith** (`apps/api/src/modules/*`) backed by a single PostgreSQL database and a single Redis instance, sharing types/schemas with `apps/web` via `packages/shared`.
-- **Consequences:** Strong module boundaries allow clean refactoring or extraction later if scale demands it, while keeping local development, transactions, and CI simple.
+- **Context:** QuizPulse has 14 domain areas including real-time Socket.IO multiplayer and async gamification jobs. Keeping the repo organized cleanly into `docs/`, `client/`, and `server/` simplifies navigation.
+- **Decision:** Structure the repository into three top-level directories (`docs/`, `client/`, `server/`) with backend modules under `server/src/modules/*` and shared contracts under `server/src/shared/` (aliased into `client/`).
+- **Consequences:** Strong module boundaries and zero duplicated contracts without extra `apps/` or `packages/` nesting.
 
 ## ADR-002: Package Manager & Monorepo Workspace Choice (`npm` Workspaces)
 - **Date:** 2026-12-01
 - **Status:** Accepted
 - **Context:** Environment audit confirmed `node v22.14.0` and `npm 11.5.2` are installed, whereas `pnpm` is not installed (`pnpm : NOT FOUND`).
-- **Decision:** Default to standard **npm workspaces** (`apps/*`, `packages/*`) unless the user installs `pnpm`.
+- **Decision:** Default to standard **npm workspaces** (`client`, `server`) unless the user installs `pnpm`.
 - **Consequences:** Zero extra package manager prerequisite for contributors on this machine.
 
 ## ADR-003: PostgreSQL Source of Truth + Redis Ephemeral/Ranking Layer
@@ -53,9 +53,9 @@
 - **Decision:** Store only SHA-256 hashes of opaque 48-byte refresh tokens alongside a `familyId`. Every `/auth/refresh` atomically revokes the presented token and issues a successor in the same family. Presenting any already-revoked token immediately revokes the entire `familyId` and logs `AUTH_TOKEN_REUSE_DETECTED`.
 - **Consequences:** Compromised refresh tokens are immediately neutralized on replay without breaking legitimate multi-device sessions (separate `familyId` per login).
 
-## ADR-008: Deterministic Level Progression & Live Scoring Math in `packages/shared`
+## ADR-008: Deterministic Level Progression & Live Scoring Math in `server/src/shared/`
 - **Date:** 2026-12-01
 - **Status:** Accepted
 - **Context:** Frontend progress bars and backend XP/scoring engines must agree on level thresholds and scoring curves without duplicating formulas.
-- **Decision:** Centralize `calculateLevel` (`floor(sqrt(xp / 100)) + 1`), `xpRequiredForLevel`, `getLevelProgress`, `evaluateQuestionAnswer`, `calculateLiveScore`, and `calculateAttemptXp` inside `@quizpulse/shared`.
+- **Decision:** Centralize `calculateLevel` (`floor(sqrt(xp / 100)) + 1`), `xpRequiredForLevel`, `getLevelProgress`, `evaluateQuestionAnswer`, `calculateLiveScore`, and `calculateAttemptXp` inside `server/src/shared/` (consumed directly by `server/` and via `@quizpulse/shared` Vite/TS alias in `client/`).
 - **Consequences:** Single source of truth for UI display and authoritative backend computation.

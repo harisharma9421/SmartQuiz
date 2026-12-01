@@ -385,3 +385,32 @@
    - Credit `XpTransaction` per authenticated participant (`session:{sessionId}:participant:{participantId}`).
 3. **Refresh Token Rotation:** Single `prisma.$transaction`:
    - Mark old `RefreshToken` revoked + create replacement token in same `familyId`.
+
+---
+
+## 5. Entity Relationship Overview
+
+```mermaid
+erDiagram
+    User ||--o{ RefreshToken : "holds"
+    User ||--o{ PasswordResetToken : "requests"
+    User ||--o{ Quiz : "creates"
+    User ||--o{ QuestionBankItem : "owns"
+    Category ||--o{ Quiz : "classifies"
+    Quiz ||--o{ Question : "contains"
+    Question ||--o{ QuestionOption : "has"
+    User ||--o{ Attempt : "takes"
+    Quiz ||--o{ Attempt : "attempted_in"
+    Attempt ||--o{ AttemptAnswer : "records"
+    Quiz ||--o{ LiveSession : "hosted_as"
+    LiveSession ||--o{ SessionParticipant : "admits"
+    LiveSession ||--o{ SessionAnswer : "collects"
+    User ||--o{ XpTransaction : "earns"
+    User ||--o| UserStreak : "tracks"
+    User ||--o{ UserAchievement : "unlocks"
+    Achievement ||--o{ UserAchievement : "awarded_via"
+    User ||--o{ Notification : "receives"
+    User ||--o{ ContentReport : "files_or_resolves"
+    User ||--o{ AuditLog : "performs"
+```
+

@@ -22,7 +22,7 @@ pids/
 *.seed
 
 # Prisma generated client & local db artifacts
-apps/api/prisma/generated/
+server/prisma/generated/
 *.db
 *.sqlite
 
