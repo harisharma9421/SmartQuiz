@@ -178,7 +178,7 @@ describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
     });
   });
 
-  it('renders PUB-01 LandingPage with 6-box PIN validation', async () => {
+  it('renders PUB-01 LandingPage with 6-box PIN validation and interactive preview', async () => {
     const user = userEvent.setup();
     renderWithRouter('/');
 
@@ -188,6 +188,14 @@ describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
     await user.click(screen.getByRole('button', { name: /Join Live Room/i }));
 
     expect(screen.getByText(/6-digit code/i)).toBeInTheDocument();
+
+    // Switch role perspective tab
+    await user.click(screen.getByRole('tab', { name: /For Instructors/i }));
+    expect(screen.getByText(/Deep-clone bank questions across cohorts/i)).toBeInTheDocument();
+
+    // Interact with live Raft preview question
+    await user.click(screen.getByRole('button', { name: /Candidate \(starts election\)/i }));
+    expect(screen.getByText(/increments its term and requests quorum votes/i)).toBeInTheDocument();
   });
 
   it('validates LoginPage fields with Zod before calling API', async () => {
