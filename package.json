@@ -1,0 +1,24 @@
+{
+  "name": "quizpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QuizPulse — Online Quiz & Gamification SaaS Platform",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=@quizpulse/api",
+    "dev:web": "npm run dev --workspace=@quizpulse/web",
+    "build": "npm run build --workspace=@quizpulse/shared && npm run build --workspace=@quizpulse/api && npm run build --workspace=@quizpulse/web",
+    "typecheck": "npm run typecheck --workspace=@quizpulse/shared && npm run typecheck --workspace=@quizpulse/api && npm run typecheck --workspace=@quizpulse/web",
+    "test": "npm run test --workspace=@quizpulse/shared && npm run test --workspace=@quizpulse/api && npm run test --workspace=@quizpulse/web",
+    "prisma:generate": "npm run prisma:generate --workspace=@quizpulse/api",
+    "prisma:migrate": "npm run prisma:migrate --workspace=@quizpulse/api",
+    "prisma:seed": "npm run prisma:seed --workspace=@quizpulse/api"
+  },
+  "engines": {
+    "node": ">=22.0.0",
+    "npm": ">=10.0.0"
+  }
+}

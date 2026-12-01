@@ -1,0 +1,505 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum Role {
+  STUDENT
+  INSTRUCTOR
+  ADMIN
+}
+
+enum UserStatus {
+  ACTIVE
+  SUSPENDED
+}
+
+enum Difficulty {
+  EASY
+  MEDIUM
+  HARD
+}
+
+enum QuizStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum QuestionType {
+  MCQ
+  TRUE_FALSE
+  MULTI_SELECT
+}
+
+enum AttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  EXPIRED
+  ABANDONED
+}
+
+enum LiveSessionStatus {
+  LOBBY
+  IN_PROGRESS
+  PAUSED
+  COMPLETED
+  CANCELLED
+}
+
+enum XpSourceType {
+  ATTEMPT_COMPLETION
+  LIVE_SESSION
+  ACHIEVEMENT_BONUS
+  STREAK_BONUS
+  ADMIN_ADJUSTMENT
+}
+
+enum NotificationType {
+  QUIZ_PUBLISHED
+  ACHIEVEMENT_UNLOCKED
+  SESSION_INVITE
+  REPORT_RESOLVED
+  SYSTEM_ANNOUNCEMENT
+}
+
+enum ReportTargetType {
+  QUIZ
+  QUESTION
+  USER
+}
+
+enum ReportStatus {
+  OPEN
+  UNDER_REVIEW
+  RESOLVED
+  DISMISSED
+}
+
+model User {
+  id           String     @id @default(uuid()) @db.Uuid
+  email        String     @unique @db.VarChar(255)
+  username     String     @unique @db.VarChar(50)
+  passwordHash String
+  displayName  String     @db.VarChar(100)
+  role         Role       @default(STUDENT)
+  status       UserStatus @default(ACTIVE)
+  avatarUrl    String?
+  bio          String?    @db.VarChar(300)
+  preferences  Json       @default("{}")
+  totalXp      Int        @default(0)
+  level        Int        @default(1)
+  lastLoginAt  DateTime?  @db.Timestamptz
+  createdAt    DateTime   @default(now()) @db.Timestamptz
+  updatedAt    DateTime   @updatedAt @db.Timestamptz
+
+  refreshTokens       RefreshToken[]
+  passwordResetTokens PasswordResetToken[]
+  createdQuizzes      Quiz[]               @relation("QuizCreator")
+  bankItems           QuestionBankItem[]
+  attempts            Attempt[]            @relation("UserAttempts")
+  hostedSessions      LiveSession[]        @relation("SessionHost")
+  sessionParticipants SessionParticipant[]
+  xpTransactions      XpTransaction[]
+  achievements        UserAchievement[]
+  streak              UserStreak?
+  notifications       Notification[]
+  reportsFiled        ContentReport[]      @relation("ReportReporter")
+  reportsTargeted     ContentReport[]      @relation("ReportTargetUser")
+  reportsResolved     ContentReport[]      @relation("ReportResolver")
+  auditLogs           AuditLog[]
+
+  @@index([role, status])
+  @@index([totalXp(sort: Desc)])
+  @@map("users")
+}
+
+model RefreshToken {
+  id           String    @id @default(uuid()) @db.Uuid
+  userId       String    @db.Uuid
+  tokenHash    String    @unique @db.VarChar(128)
+  familyId     String    @db.Uuid
+  expiresAt    DateTime  @db.Timestamptz
+  revokedAt    DateTime? @db.Timestamptz
+  replacedById String?   @db.Uuid
+  userAgent    String?   @db.VarChar(255)
+  ipAddress    String?   @db.VarChar(64)
+  createdAt    DateTime  @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([familyId])
+  @@map("refresh_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid()) @db.Uuid
+  userId    String    @db.Uuid
+  tokenHash String    @unique @db.VarChar(128)
+  expiresAt DateTime  @db.Timestamptz
+  usedAt    DateTime? @db.Timestamptz
+  createdAt DateTime  @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Category {
+  id          String   @id @default(uuid()) @db.Uuid
+  name        String   @unique @db.VarChar(80)
+  slug        String   @unique @db.VarChar(90)
+  description String?  @db.VarChar(255)
+  icon        String?  @db.VarChar(50)
+  colorHex    String?  @db.VarChar(16)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz
+  updatedAt   DateTime @updatedAt @db.Timestamptz
+
+  quizzes   Quiz[]
+  bankItems QuestionBankItem[]
+
+  @@map("categories")
+}
+
+model Quiz {
+  id                     String     @id @default(uuid()) @db.Uuid
+  creatorId              String     @db.Uuid
+  categoryId             String     @db.Uuid
+  title                  String     @db.VarChar(160)
+  slug                   String     @unique @db.VarChar(180)
+  description            String?
+  coverImageUrl          String?
+  difficulty             Difficulty @default(MEDIUM)
+  status                 QuizStatus @default(DRAFT)
+  isPublic               Boolean    @default(true)
+  timeLimitSec           Int?
+  defaultQuestionTimeSec Int        @default(30)
+  passingScorePct        Int        @default(60)
+  maxAttempts            Int?
+  shuffleQuestions       Boolean    @default(false)
+  shuffleOptions         Boolean    @default(false)
+  showExplanations       Boolean    @default(true)
+  tags                   String[]   @default([])
+  publishedAt            DateTime?  @db.Timestamptz
+  createdAt              DateTime   @default(now()) @db.Timestamptz
+  updatedAt              DateTime   @updatedAt @db.Timestamptz
+
+  creator      User            @relation("QuizCreator", fields: [creatorId], references: [id], onDelete: Restrict)
+  category     Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  questions    Question[]
+  attempts     Attempt[]
+  liveSessions LiveSession[]
+  reports      ContentReport[] @relation("ReportTargetQuiz")
+
+  @@index([status, isPublic, categoryId])
+  @@index([creatorId, status])
+  @@map("quizzes")
+}
+
+model Question {
+  id           String       @id @default(uuid()) @db.Uuid
+  quizId       String       @db.Uuid
+  bankItemId   String?      @db.Uuid
+  type         QuestionType
+  prompt       String
+  explanation  String?
+  mediaUrl     String?
+  points       Int          @default(100)
+  timeLimitSec Int?
+  orderIndex   Int
+  createdAt    DateTime     @default(now()) @db.Timestamptz
+  updatedAt    DateTime     @updatedAt @db.Timestamptz
+
+  quiz           Quiz              @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  bankItem       QuestionBankItem? @relation(fields: [bankItemId], references: [id], onDelete: SetNull)
+  options        QuestionOption[]
+  attemptAnswers AttemptAnswer[]
+  sessionAnswers SessionAnswer[]
+
+  @@unique([quizId, orderIndex])
+  @@map("questions")
+}
+
+model QuestionOption {
+  id         String  @id @default(uuid()) @db.Uuid
+  questionId String  @db.Uuid
+  label      String
+  isCorrect  Boolean @default(false)
+  orderIndex Int
+
+  question Question @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, orderIndex])
+  @@map("question_options")
+}
+
+model QuestionBankItem {
+  id                  String       @id @default(uuid()) @db.Uuid
+  ownerId             String       @db.Uuid
+  categoryId          String       @db.Uuid
+  type                QuestionType
+  difficulty          Difficulty   @default(MEDIUM)
+  prompt              String
+  explanation         String?
+  mediaUrl            String?
+  defaultPoints       Int          @default(100)
+  defaultTimeLimitSec Int          @default(30)
+  tags                String[]     @default([])
+  createdAt           DateTime     @default(now()) @db.Timestamptz
+  updatedAt           DateTime     @updatedAt @db.Timestamptz
+
+  owner           User                 @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  category        Category             @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  options         QuestionBankOption[]
+  clonedQuestions Question[]
+
+  @@index([ownerId, categoryId, difficulty])
+  @@map("question_bank_items")
+}
+
+model QuestionBankOption {
+  id         String  @id @default(uuid()) @db.Uuid
+  bankItemId String  @db.Uuid
+  label      String
+  isCorrect  Boolean @default(false)
+  orderIndex Int
+
+  bankItem QuestionBankItem @relation(fields: [bankItemId], references: [id], onDelete: Cascade)
+
+  @@index([bankItemId, orderIndex])
+  @@map("question_bank_options")
+}
+
+model Attempt {
+  id             String        @id @default(uuid()) @db.Uuid
+  quizId         String        @db.Uuid
+  userId         String        @db.Uuid
+  status         AttemptStatus @default(IN_PROGRESS)
+  questionOrder  String[]      @db.Uuid
+  optionOrders   Json          @default("{}")
+  score          Int           @default(0)
+  maxScore       Int
+  correctCount   Int           @default(0)
+  totalQuestions Int
+  accuracyPct    Decimal       @default(0) @db.Decimal(5, 2)
+  passed         Boolean       @default(false)
+  xpAwarded      Int           @default(0)
+  startedAt      DateTime      @default(now()) @db.Timestamptz
+  expiresAt      DateTime?     @db.Timestamptz
+  submittedAt    DateTime?     @db.Timestamptz
+  durationSec    Int?
+
+  quiz    Quiz            @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  user    User            @relation("UserAttempts", fields: [userId], references: [id], onDelete: Cascade)
+  answers AttemptAnswer[]
+
+  @@index([userId, quizId, status])
+  @@index([quizId, submittedAt(sort: Desc)])
+  @@map("attempts")
+}
+
+model AttemptAnswer {
+  id                String   @id @default(uuid()) @db.Uuid
+  attemptId         String   @db.Uuid
+  questionId        String   @db.Uuid
+  selectedOptionIds String[] @db.Uuid
+  isCorrect         Boolean
+  pointsAwarded     Int
+  timeSpentSec      Int      @default(0)
+  answeredAt        DateTime @default(now()) @db.Timestamptz
+
+  attempt  Attempt  @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([attemptId, questionId])
+  @@map("attempt_answers")
+}
+
+model LiveSession {
+  id                   String            @id @default(uuid()) @db.Uuid
+  quizId               String            @db.Uuid
+  hostId               String            @db.Uuid
+  pinCode              String            @db.Char(6)
+  status               LiveSessionStatus @default(LOBBY)
+  currentQuestionIndex Int               @default(-1)
+  questionStartedAt    DateTime?         @db.Timestamptz
+  questionEndsAt       DateTime?         @db.Timestamptz
+  maxParticipants      Int               @default(100)
+  startedAt            DateTime?         @db.Timestamptz
+  endedAt              DateTime?         @db.Timestamptz
+  createdAt            DateTime          @default(now()) @db.Timestamptz
+
+  quiz         Quiz                 @relation(fields: [quizId], references: [id], onDelete: Restrict)
+  host         User                 @relation("SessionHost", fields: [hostId], references: [id], onDelete: Restrict)
+  participants SessionParticipant[]
+  answers      SessionAnswer[]
+
+  @@index([pinCode, status])
+  @@index([hostId, createdAt(sort: Desc)])
+  @@map("live_sessions")
+}
+
+model SessionParticipant {
+  id            String    @id @default(uuid()) @db.Uuid
+  sessionId     String    @db.Uuid
+  userId        String?   @db.Uuid
+  nickname      String    @db.VarChar(40)
+  score         Int       @default(0)
+  correctCount  Int       @default(0)
+  currentStreak Int       @default(0)
+  maxStreak     Int       @default(0)
+  rank          Int?
+  isConnected   Boolean   @default(true)
+  joinedAt      DateTime  @default(now()) @db.Timestamptz
+  leftAt        DateTime? @db.Timestamptz
+
+  session LiveSession     @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  user    User?           @relation(fields: [userId], references: [id], onDelete: SetNull)
+  answers SessionAnswer[]
+
+  @@unique([sessionId, nickname])
+  @@map("session_participants")
+}
+
+model SessionAnswer {
+  id                String   @id @default(uuid()) @db.Uuid
+  sessionId         String   @db.Uuid
+  participantId     String   @db.Uuid
+  questionId        String   @db.Uuid
+  selectedOptionIds String[] @db.Uuid
+  isCorrect         Boolean
+  pointsAwarded     Int
+  responseTimeMs    Int
+  answeredAt        DateTime @default(now()) @db.Timestamptz
+
+  session     LiveSession        @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  participant SessionParticipant @relation(fields: [participantId], references: [id], onDelete: Cascade)
+  question    Question           @relation(fields: [questionId], references: [id], onDelete: Restrict)
+
+  @@unique([sessionId, participantId, questionId])
+  @@map("session_answers")
+}
+
+model XpTransaction {
+  id             String       @id @default(uuid()) @db.Uuid
+  userId         String       @db.Uuid
+  sourceType     XpSourceType
+  sourceId       String?      @db.Uuid
+  idempotencyKey String       @unique @db.VarChar(160)
+  amount         Int
+  description    String       @db.VarChar(255)
+  createdAt      DateTime     @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@map("xp_transactions")
+}
+
+model Achievement {
+  id          String   @id @default(uuid()) @db.Uuid
+  code        String   @unique @db.VarChar(60)
+  name        String   @db.VarChar(100)
+  description String   @db.VarChar(255)
+  icon        String   @db.VarChar(60)
+  xpReward    Int      @default(50)
+  criteria    Json
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now()) @db.Timestamptz
+
+  users UserAchievement[]
+
+  @@map("achievements")
+}
+
+model UserAchievement {
+  id            String   @id @default(uuid()) @db.Uuid
+  userId        String   @db.Uuid
+  achievementId String   @db.Uuid
+  unlockedAt    DateTime @default(now()) @db.Timestamptz
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  achievement Achievement @relation(fields: [achievementId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, achievementId])
+  @@map("user_achievements")
+}
+
+model UserStreak {
+  id               String    @id @default(uuid()) @db.Uuid
+  userId           String    @unique @db.Uuid
+  currentStreak    Int       @default(0)
+  longestStreak    Int       @default(0)
+  lastActivityDate DateTime? @db.Date
+  updatedAt        DateTime  @updatedAt @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("user_streaks")
+}
+
+model Notification {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @db.Uuid
+  type      NotificationType
+  title     String           @db.VarChar(140)
+  body      String
+  actionUrl String?          @db.VarChar(255)
+  metadata  Json             @default("{}")
+  isRead    Boolean          @default(false)
+  readAt    DateTime?        @db.Timestamptz
+  createdAt DateTime         @default(now()) @db.Timestamptz
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt(sort: Desc)])
+  @@map("notifications")
+}
+
+model ContentReport {
+  id             String           @id @default(uuid()) @db.Uuid
+  reporterId     String?          @db.Uuid
+  targetType     ReportTargetType
+  targetQuizId   String?          @db.Uuid
+  targetUserId   String?          @db.Uuid
+  reason         String           @db.VarChar(100)
+  details        String?
+  status         ReportStatus     @default(OPEN)
+  resolvedById   String?          @db.Uuid
+  resolutionNote String?
+  createdAt      DateTime         @default(now()) @db.Timestamptz
+  resolvedAt     DateTime?        @db.Timestamptz
+
+  reporter   User? @relation("ReportReporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  targetQuiz Quiz? @relation("ReportTargetQuiz", fields: [targetQuizId], references: [id], onDelete: SetNull)
+  targetUser User? @relation("ReportTargetUser", fields: [targetUserId], references: [id], onDelete: SetNull)
+  resolvedBy User? @relation("ReportResolver", fields: [resolvedById], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt(sort: Desc)])
+  @@map("content_reports")
+}
+
+model AuditLog {
+  id         String   @id @default(uuid()) @db.Uuid
+  actorId    String?  @db.Uuid
+  actorRole  Role?
+  action     String   @db.VarChar(100)
+  entityType String   @db.VarChar(60)
+  entityId   String?  @db.Uuid
+  metadata   Json     @default("{}")
+  ipAddress  String?  @db.VarChar(64)
+  createdAt  DateTime @default(now()) @db.Timestamptz
+
+  actor User? @relation(fields: [actorId], references: [id], onDelete: SetNull)
+
+  @@index([actorId, createdAt(sort: Desc)])
+  @@index([entityType, entityId])
+  @@map("audit_logs")
+}

@@ -1,0 +1,29 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --qp-primary: #6366f1;
+  --qp-primary-hover: #4f46e5;
+  --qp-secondary: #06b6d4;
+  --qp-xp: #f59e0b;
+  --qp-success: #10b981;
+  --qp-danger: #ef4444;
+  --qp-bg: #f8fafc;
+  --qp-surface: #ffffff;
+  --qp-border: #e2e8f0;
+  --qp-text: #0f172a;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--qp-bg);
+  color: var(--qp-text);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}

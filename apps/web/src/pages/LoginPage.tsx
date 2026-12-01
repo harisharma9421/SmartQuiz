@@ -1,0 +1,102 @@
+import { useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { zodResolver } from '@hookform/resolvers/zod';
+import { Link, useNavigate } from 'react-router-dom';
+import { Zap } from 'lucide-react';
+import { loginSchema, type AuthTokenResponseDto, type LoginInput } from '@quizpulse/shared';
+import { Alert } from '@/components/ui/Alert';
+import { Button } from '@/components/ui/Button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
+import { Input } from '@/components/ui/Input';
+import { ApiClientError, apiFetch } from '@/lib/api';
+import { useAuthStore } from '@/store/auth.store';
+
+export function LoginPage() {
+  const navigate = useNavigate();
+  const setSession = useAuthStore((s) => s.setSession);
+  const [serverError, setServerError] = useState<string | null>(null);
+
+  const {
+    register,
+    handleSubmit,
+    formState: { errors, isSubmitting },
+  } = useForm<LoginInput>({
+    resolver: zodResolver(loginSchema),
+  });
+
+  async function onSubmit(values: LoginInput) {
+    setServerError(null);
+    try {
+      const data = await apiFetch<AuthTokenResponseDto>('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify(values),
+      });
+      setSession(data.accessToken, data.user);
+      const target =
+        data.user.role === 'ADMIN'
+          ? '/admin'
+          : data.user.role === 'INSTRUCTOR'
+            ? '/instructor'
+            : '/dashboard';
+      navigate(target, { replace: true });
+    } catch (err) {
+      setServerError(
+        err instanceof ApiClientError ? err.message : 'Unable to sign in right now. Please try again.',
+      );
+    }
+  }
+
+  return (
+    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
+      <Card className="w-full max-w-md">
+        <CardHeader className="text-center">
+          <Link to="/" className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-white">
+            <Zap className="h-6 w-6" />
+          </Link>
+          <CardTitle className="text-2xl">Sign in to QuizPulse</CardTitle>
+          <p className="text-sm text-slate-500">Continue your learning streak or host a live room.</p>
+        </CardHeader>
+        <CardContent>
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            {serverError && <Alert variant="error">{serverError}</Alert>}
+
+            <div>
+              <label htmlFor="emailOrUsername" className="mb-1.5 block text-sm font-medium text-slate-700">
+                Email or Username
+              </label>
+              <Input
+                id="emailOrUsername"
+                placeholder="alex_scholar or alex@quizpulse.dev"
+                {...register('emailOrUsername')}
+              />
+              {errors.emailOrUsername && (
+                <p className="mt-1 text-xs text-red-600">{errors.emailOrUsername.message}</p>
+              )}
+            </div>
+
+            <div>
+              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+                Password
+              </label>
+              <Input id="password" type="password" placeholder="••••••••" {...register('password')} />
+              {errors.password && (
+                <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
+              )}
+            </div>
+
+            <Button type="submit" className="w-full" disabled={isSubmitting}>
+              {isSubmitting ? 'Signing in...' : 'Sign In'}
+            </Button>
+          </form>
+
+          <p className="mt-6 text-center text-sm text-slate-600">
+            New to QuizPulse?{' '}
+            <Link to="/register" className="font-semibold text-brand hover:underline">
+              Create an account
+            </Link>
+          </p>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
