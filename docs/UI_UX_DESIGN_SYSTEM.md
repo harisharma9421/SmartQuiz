@@ -19,9 +19,9 @@
 | `on-surface` / `on-surface-variant` | Primary ink & secondary copy | `#0d1c2e` / `#464554` | `#f8fafc` / `#94a3b8` |
 
 ### Typography
-- **Display / Headings (`Plus Jakarta Sans`)**
-- **Body / UI (`Inter`)**
-- **Timers / PINs / XP (`JetBrains Mono`)**
+- **Display / Headings (`Space Grotesk`)**
+- **Body / UI (`DM Sans`)**
+- **Timers / PINs / XP (`IBM Plex Mono`, tabular-nums)**
 
 ---
 
