@@ -1,0 +1,40 @@
+# QuizPulse — Technical Decisions Log (ADR)
+
+> **Purpose:** Record architectural, tooling, and security decisions with context and trade-offs so the 5-member team stays aligned across sessions.
+
+---
+
+## ADR-001: Modular Monolithic Architecture First
+- **Date:** 2026-12-01
+- **Status:** Proposed (Phase 0 Baseline)
+- **Context:** QuizPulse has 14 domain areas including real-time Socket.IO multiplayer and async gamification jobs. Over-engineering with microservices, Kafka, or Kubernetes early would slow delivery and add operational complexity.
+- **Decision:** Structure the backend as a **TypeScript modular monolith** (`apps/api/src/modules/*`) backed by a single PostgreSQL database and a single Redis instance, sharing types/schemas with `apps/web` via `packages/shared`.
+- **Consequences:** Strong module boundaries allow clean refactoring or extraction later if scale demands it, while keeping local development, transactions, and CI simple.
+
+## ADR-002: Package Manager & Monorepo Workspace Choice (`npm` Workspaces)
+- **Date:** 2026-12-01
+- **Status:** Proposed (Phase 0 Baseline)
+- **Context:** Environment audit confirmed `node v22.14.0` and `npm 11.5.2` are installed, whereas `pnpm` is not installed (`pnpm : NOT FOUND`).
+- **Decision:** Default to standard **npm workspaces** (`apps/*`, `packages/*`) unless the user installs `pnpm`.
+- **Consequences:** Zero extra package manager prerequisite for contributors on this machine.
+
+## ADR-003: PostgreSQL Source of Truth + Redis Ephemeral/Ranking Layer
+- **Date:** 2026-12-01
+- **Status:** Proposed (Phase 0 Baseline)
+- **Context:** Quiz attempts, scores, XP transactions, achievements, and audit logs require ACID durability; multiplayer rooms, synchronized countdowns, WebSocket scaling, BullMQ queues, and live rankings require low-latency ephemeral state.
+- **Decision:** Store all permanent records and financial/gamification ledgers in **PostgreSQL 18.3** via Prisma transactions; use **Redis** for room state, server timer anchors, submission idempotency locks, `@socket.io/redis-adapter`, BullMQ queues, and sorted-set (`ZSET`) leaderboards (synced/persisted back to PostgreSQL on completion).
+- **Consequences:** Prevents data loss on Redis restarts while keeping multiplayer broadcast and timer checks sub-10ms.
+
+## ADR-004: Authoritative Server Timers & Scoring
+- **Date:** 2026-12-01
+- **Status:** Proposed (Phase 0 Baseline)
+- **Context:** Educational gamification platforms are vulnerable to client-clock manipulation, answer inspection via network responses, and duplicate submission race conditions.
+- **Decision:** Clients never receive `isCorrect` / `correctOptionIds` prior to submission/question reveal. All attempt deadlines (`expiresAt`) and question intervals are persisted server-side, evaluated against server UTC timestamps, and guarded by unique constraints / Redis locks for idempotency.
+- **Consequences:** Cheat-resistant scoring and deterministic attempt recovery on page refresh or temporary disconnects.
+
+## ADR-005: Stitch MCP as Design-Time Only Tool
+- **Date:** 2026-12-01
+- **Status:** Accepted
+- **Context:** Stitch MCP generates static HTML/CSS prototypes and screenshots via remote RPC.
+- **Decision:** Use Stitch exclusively during design/refinement phases (`docs/UI_UX_DESIGN_SYSTEM.md`, `docs/FRONTEND_PAGE_MAP.md`) and translate exported designs into clean React + Tailwind + `shadcn/ui` components. Do not include any MCP package in runtime `package.json`.
+- **Consequences:** Production bundle stays lean, typed, accessible, and decoupled from design tooling.

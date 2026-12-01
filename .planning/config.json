@@ -1,0 +1,10 @@
+{
+  "project": "QuizPulse",
+  "version": "1.0.0",
+  "workflow": {
+    "packageManager": "npm",
+    "strictTypeScript": true,
+    "testRunner": "vitest",
+    "e2eRunner": "playwright"
+  }
+}
