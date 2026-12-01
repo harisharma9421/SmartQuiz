@@ -8,5 +8,5 @@
     "sourceMap": true
   },
   "include": ["src/**/*.ts"],
-  "exclude": ["src/**/*.test.ts", "dist", "prisma"]
+  "exclude": ["src/**/*.test.ts", "src/__tests__", "dist", "prisma"]
 }

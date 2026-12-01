@@ -117,12 +117,14 @@
 | `GET` | `/attempts/:attemptId` | Owner / `ADMIN` | — | Resume active attempt (without answer keys) |
 | `PUT` | `/attempts/:attemptId/answers` | Owner | `{ questionId, selectedOptionIds[], timeSpentSec }` | Idempotent per question; validates server deadline |
 | `POST` | `/attempts/:attemptId/submit` | Owner | — | Transactional scoring, XP grant, streak & badge evaluation |
+| `POST` | `/attempts/:attemptId/abandon` | Owner | — | Discards an active `IN_PROGRESS` attempt (`ABANDONED`) |
 | `GET` | `/attempts/:attemptId/review` | Owner / Quiz Owner / `ADMIN` | — | Allowed only when `status in (SUBMITTED, EXPIRED)`; returns explanations & keys |
 
 ### 2.8 Live Multiplayer Sessions (`sessions`)
 | Method | Path | Auth | Body / Query | Notes |
 | --- | --- | --- | --- | --- |
-| `POST` | `/sessions` | `INSTRUCTOR`, `ADMIN` | `{ quizId, maxParticipants? }` | Generates unique 6-digit PIN + initializes Redis room |
+| `GET` | `/sessions/active` | Public | — | Lists active public lobby/in-progress rooms |
+| `POST` | `/sessions` | `INSTRUCTOR`, `ADMIN` | `{ quizId, maxParticipants? }` | Generates unique 6-digit PIN + initializes room |
 | `GET` | `/sessions/pin/:pin` | Public | — | Validates room exists & joinable (returns quiz title & status only) |
 | `GET` | `/sessions/:sessionId` | Host / Participant / `ADMIN` | — | Session summary / post-game podium |
 | `GET` | `/sessions/mine` | `INSTRUCTOR`, `ADMIN` | `?page=1` | Host's live session history |

@@ -1,23 +1,28 @@
 import { useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   Award,
   BarChart3,
+  Bell,
   BookOpen,
   Compass,
+  Database,
+  Flame,
+  History,
   LayoutDashboard,
   LogOut,
   Menu,
+  Pin,
+  Search,
   ShieldCheck,
-  Sparkles,
   Trophy,
+  UserCircle,
   Users,
   X,
   Zap,
 } from 'lucide-react';
-import { getLevelProgress, type Role } from '@quizpulse/shared';
-import { Badge } from '@/components/ui/Badge';
-import { Button } from '@/components/ui/Button';
+import { getLevelProgress, type NotificationDto, type Role } from '@quizpulse/shared';
 import { apiFetch } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth.store';
@@ -32,20 +37,27 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
   STUDENT: [
     { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
     { label: 'Explore Quizzes', to: '/explore', icon: Compass },
+    { label: 'My Attempts', to: '/attempts', icon: History },
     { label: 'Achievements', to: '/achievements', icon: Award },
     { label: 'Leaderboards', to: '/leaderboards', icon: Trophy },
+    { label: 'Analytics', to: '/analytics', icon: BarChart3 },
+    { label: 'Profile', to: '/profile', icon: UserCircle },
   ],
   INSTRUCTOR: [
     { label: 'Instructor Studio', to: '/instructor', icon: LayoutDashboard },
     { label: 'My Quizzes', to: '/instructor/quizzes', icon: BookOpen },
-    { label: 'Question Bank', to: '/instructor/question-bank', icon: Sparkles },
-    { label: 'Explore', to: '/explore', icon: Compass },
+    { label: 'Question Bank', to: '/instructor/question-bank', icon: Database },
+    { label: 'Explore Quizzes', to: '/explore', icon: Compass },
+    { label: 'Leaderboards', to: '/leaderboards', icon: Trophy },
+    { label: 'Profile', to: '/profile', icon: UserCircle },
   ],
   ADMIN: [
-    { label: 'Platform Overview', to: '/admin', icon: ShieldCheck },
+    { label: 'Moderation & Ops', to: '/admin', icon: ShieldCheck },
     { label: 'Users & Roles', to: '/admin/users', icon: Users },
-    { label: 'Analytics', to: '/admin/analytics', icon: BarChart3 },
-    { label: 'Explore', to: '/explore', icon: Compass },
+    { label: 'Explore Quizzes', to: '/explore', icon: Compass },
+    { label: 'Instructor Studio', to: '/instructor/quizzes', icon: BookOpen },
+    { label: 'Leaderboards', to: '/leaderboards', icon: Trophy },
+    { label: 'Profile', to: '/profile', icon: UserCircle },
   ],
 };
 
@@ -53,111 +65,195 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const { user, clearSession } = useAuthStore();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+
+  const notifQuery = useQuery({
+    queryKey: ['notifications', 'header'],
+    queryFn: () =>
+      apiFetch<{ items: NotificationDto[]; unreadCount: number }>('/notifications?unreadOnly=true'),
+    enabled: Boolean(user),
+    retry: false,
+  });
 
   if (!user) return <>{children}</>;
 
   const navItems = NAV_BY_ROLE[user.role];
   const levelInfo = getLevelProgress(user.totalXp);
+  const unreadCount = notifQuery.data?.unreadCount ?? 0;
 
   async function handleLogout() {
     try {
       await apiFetch('/auth/logout', { method: 'POST', body: JSON.stringify({}) });
     } catch {
-      // Clear client session even if token already expired
+      // Clear local state regardless
     }
     clearSession();
     navigate('/login');
   }
 
-  return (
-    <div className="min-h-screen bg-slate-50 md:flex">
-      {/* Mobile Header */}
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-slate-200 bg-white px-4 md:hidden">
-        <Link to="/" className="flex items-center gap-2 font-display text-lg font-extrabold text-slate-900">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand text-white">
-            <Zap className="h-4 w-4" />
-          </span>
-          QuizPulse
-        </Link>
-        <Button
-          variant="ghost"
-          size="sm"
-          aria-label="Toggle navigation menu"
-          onClick={() => setMobileMenuOpen((o) => !o)}
-        >
-          {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </Button>
-      </header>
+  function handleSearchSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    navigate(searchTerm.trim() ? `/explore?q=${encodeURIComponent(searchTerm.trim())}` : '/explore');
+  }
 
-      {/* Sidebar */}
+  return (
+    <div className="min-h-screen bg-surface font-body text-on-surface">
+      {/* Fixed Desktop Sidebar matching STU-01 / INS-04 / ADM-01 */}
       <aside
         className={cn(
-          'fixed inset-y-0 left-0 z-40 w-64 flex-col border-r border-slate-200 bg-white p-4 transition-transform md:static md:flex md:translate-x-0',
-          mobileMenuOpen ? 'flex translate-x-0' : 'hidden md:flex',
+          'fixed left-0 top-0 z-50 flex h-screen w-60 flex-col justify-between bg-surface-container-lowest py-5 shadow-[0_1px_8px_rgba(0,0,0,0.04)] transition-transform md:translate-x-0',
+          mobileMenuOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0',
         )}
       >
-        <Link to="/" className="mb-6 hidden items-center gap-2.5 px-2 font-display text-xl font-extrabold text-slate-900 md:flex">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand text-white shadow-sm">
-            <Zap className="h-5 w-5" />
-          </span>
-          QuizPulse
-        </Link>
+        <div className="flex flex-col">
+          <div className="flex items-center justify-between px-6 pb-6">
+            <Link to="/" className="flex items-center gap-3">
+              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary-container text-on-primary-container shadow-sm">
+                <Zap className="h-5 w-5" />
+              </div>
+              <div className="flex flex-col">
+                <span className="font-headline text-lg font-extrabold leading-none tracking-tight text-on-surface">
+                  QuizPulse
+                </span>
+                <span className="mt-1 text-[11px] font-semibold uppercase tracking-wider text-secondary">
+                  {user.role === 'ADMIN'
+                    ? 'Admin Console'
+                    : user.role === 'INSTRUCTOR'
+                      ? 'Scholar Studio'
+                      : 'Electric Scholar'}
+                </span>
+              </div>
+            </Link>
+            <button
+              type="button"
+              aria-label="Close menu"
+              onClick={() => setMobileMenuOpen(false)}
+              className="rounded-lg p-1 text-on-surface-variant md:hidden"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
 
-        <nav className="flex-1 space-y-1" aria-label="Primary sidebar">
-          {navItems.map((item) => {
-            const Icon = item.icon;
-            return (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                end
-                onClick={() => setMobileMenuOpen(false)}
-                className={({ isActive }) =>
-                  cn(
-                    'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'bg-indigo-50 text-brand font-semibold'
-                      : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
-                  )
-                }
-              >
-                <Icon className="h-4 w-4" />
-                {item.label}
-              </NavLink>
-            );
-          })}
-        </nav>
+          <nav className="space-y-1 px-4" aria-label="Workspace navigation">
+            {navItems.map((item) => {
+              const Icon = item.icon;
+              return (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/dashboard' || item.to === '/instructor' || item.to === '/admin'}
+                  onClick={() => setMobileMenuOpen(false)}
+                  className={({ isActive }) =>
+                    cn(
+                      'flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm transition-colors',
+                      isActive
+                        ? 'bg-primary-container font-semibold text-on-primary-container shadow-sm'
+                        : 'font-medium text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface',
+                    )
+                  }
+                >
+                  <Icon className="h-[18px] w-[18px]" />
+                  <span>{item.label}</span>
+                </NavLink>
+              );
+            })}
+          </nav>
+        </div>
 
-        <div className="mt-auto space-y-3 border-t border-slate-200 pt-4">
-          <div className="rounded-lg bg-slate-50 p-3">
+        <div className="flex flex-col gap-3 px-4">
+          <div className="rounded-xl bg-surface-container-low p-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-700 truncate">{user.displayName}</span>
-              <Badge variant="xp" className="font-mono">
-                Lv.{levelInfo.level}
-              </Badge>
+              <div className="min-w-0">
+                <p className="truncate text-xs font-bold text-on-surface">{user.displayName}</p>
+                <p className="text-[11px] text-on-surface-variant">
+                  @{user.username} · Lv.{levelInfo.level}
+                </p>
+              </div>
+              <span className="rounded-full bg-tertiary-fixed px-2 py-0.5 font-mono text-[10px] font-bold text-on-tertiary-fixed">
+                {user.totalXp} XP
+              </span>
             </div>
-            <p className="mt-1 text-xs text-slate-500">
-              @{user.username} · {user.role}
-            </p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-slate-200">
+            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
               <div
-                className="h-full bg-brand transition-all"
+                className="h-full rounded-full bg-primary transition-all"
                 style={{ width: `${levelInfo.progressPct}%` }}
               />
             </div>
           </div>
 
-          <Button variant="outline" className="w-full justify-start" onClick={handleLogout}>
-            <LogOut className="h-4 w-4" />
-            Sign Out
-          </Button>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full items-center gap-3 rounded-xl px-3.5 py-2 text-sm font-medium text-on-surface-variant transition-colors hover:bg-error-container hover:text-on-error-container"
+          >
+            <LogOut className="h-[18px] w-[18px]" />
+            <span>Log Out</span>
+          </button>
         </div>
       </aside>
 
-      {/* Main Content */}
-      <main className="flex-1 p-4 sm:p-6 lg:p-8">
-        <div className="mx-auto max-w-6xl">{children}</div>
-      </main>
+      {/* Main Column */}
+      <div className="md:pl-60">
+        {/* Frosted Fixed Top App Bar matching STU-01 */}
+        <header className="sticky top-0 z-40 flex h-16 items-center justify-between bg-surface/85 px-4 shadow-[0_1px_8px_rgba(0,0,0,0.04)] backdrop-blur-xl sm:px-8">
+          <div className="flex flex-1 items-center gap-3">
+            <button
+              type="button"
+              aria-label="Toggle navigation menu"
+              onClick={() => setMobileMenuOpen(true)}
+              className="rounded-xl p-2 text-on-surface-variant hover:bg-surface-container md:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+
+            <form onSubmit={handleSearchSubmit} className="hidden max-w-md flex-1 sm:block">
+              <div className="relative flex items-center">
+                <Search className="pointer-events-none absolute left-3.5 h-4 w-4 text-on-surface-variant" />
+                <input
+                  type="search"
+                  value={searchTerm}
+                  onChange={(e) => setSearchTerm(e.target.value)}
+                  placeholder="Search quizzes, decks, topics..."
+                  className="h-10 w-full rounded-xl bg-surface-container-low pl-10 pr-4 text-sm text-on-surface placeholder:text-on-surface-variant focus:outline-none focus:ring-2 focus:ring-primary/20"
+                />
+              </div>
+            </form>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <Link
+              to="/join"
+              className="flex h-10 items-center gap-2 rounded-xl bg-primary px-3.5 font-headline text-xs font-semibold uppercase tracking-wide text-on-primary shadow-sm transition-all hover:bg-primary-container"
+            >
+              <Pin className="h-4 w-4" />
+              <span className="hidden sm:inline">Join with PIN</span>
+            </Link>
+
+            <Link
+              to="/achievements"
+              className="hidden items-center gap-1.5 rounded-xl bg-tertiary-fixed px-3 py-1.5 font-headline text-xs font-bold text-on-tertiary-fixed shadow-sm sm:flex"
+            >
+              <Flame className="h-4 w-4 text-tertiary" />
+              <span>
+                Level {levelInfo.level} · {user.totalXp} XP
+              </span>
+            </Link>
+
+            <Link
+              to="/notifications"
+              aria-label="Notifications"
+              className="relative rounded-xl p-2 text-on-surface-variant transition-colors hover:bg-surface-container-high hover:text-on-surface"
+            >
+              <Bell className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-error" />
+              )}
+            </Link>
+          </div>
+        </header>
+
+        <main className="px-4 py-6 pb-16 sm:px-8">{children}</main>
+      </div>
     </div>
   );
 }

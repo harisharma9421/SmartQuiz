@@ -1,6 +1,6 @@
 import { Router, type RequestHandler } from 'express';
 import type { PrismaClient } from '@prisma/client';
-import { createCategorySchema } from '@quizpulse/shared';
+import { createCategorySchema, updateCategorySchema } from '@quizpulse/shared';
 import { asyncHandler, sendSuccess } from '../../lib/http.js';
 import { validateBody } from '../../middleware/validate.js';
 import { requireRoles } from '../roles/roles.guards.js';
@@ -24,6 +24,16 @@ export interface CategoryRepository {
     icon?: string | null;
     colorHex?: string | null;
   }): Promise<CategoryRecord>;
+  update(
+    id: string,
+    input: {
+      name?: string;
+      description?: string | null;
+      icon?: string | null;
+      colorHex?: string | null;
+      isActive?: boolean;
+    },
+  ): Promise<CategoryRecord>;
 }
 
 export class PrismaCategoryRepository implements CategoryRepository {
@@ -44,6 +54,19 @@ export class PrismaCategoryRepository implements CategoryRepository {
     colorHex?: string | null;
   }): Promise<CategoryRecord> {
     return this.prisma.category.create({ data: input });
+  }
+
+  async update(
+    id: string,
+    input: {
+      name?: string;
+      description?: string | null;
+      icon?: string | null;
+      colorHex?: string | null;
+      isActive?: boolean;
+    },
+  ): Promise<CategoryRecord> {
+    return this.prisma.category.update({ where: { id }, data: input });
   }
 }
 
@@ -85,6 +108,17 @@ export function createCategoryRouters(
         colorHex: req.body.colorHex ?? null,
       });
       return sendSuccess(res, created, 201);
+    }),
+  );
+
+  adminRouter.patch(
+    '/:id',
+    authenticate,
+    requireRoles('ADMIN'),
+    validateBody(updateCategorySchema),
+    asyncHandler(async (req, res) => {
+      const updated = await repo.update(String(req.params.id), req.body);
+      return sendSuccess(res, updated);
     }),
   );
 

@@ -9,16 +9,36 @@ import swaggerUi from 'swagger-ui-express';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { openApiSpec } from './config/swagger.js';
-import { createAuthenticateMiddleware } from './middleware/auth.js';
+import {
+  createAuthenticateMiddleware,
+  createOptionalAuthenticateMiddleware,
+} from './middleware/auth.js';
 import { errorHandler, notFoundHandler } from './middleware/error-handler.js';
 import { requestIdMiddleware } from './middleware/request-id.js';
+import { createAdminRouter, createReportsRouter, type AdminStore } from './modules/admin/admin.routes.js';
+import { createAnalyticsRouter, type AnalyticsStore } from './modules/analytics/analytics.routes.js';
+import { createAttemptsRouter } from './modules/attempts/attempts.routes.js';
+import type { AttemptStore } from './modules/attempts/attempts.store.js';
 import type { AuthRepository } from './modules/auth/auth.repository.js';
 import { createAuthRouter } from './modules/auth/auth.routes.js';
 import { AuthService } from './modules/auth/auth.service.js';
 import {
+  createGamificationRouters,
+  type GamificationStore,
+} from './modules/gamification/gamification.routes.js';
+import {
+  createNotificationsRouter,
+  type NotificationStore,
+} from './modules/notifications/notifications.routes.js';
+import {
   createCategoryRouters,
   type CategoryRepository,
 } from './modules/quizzes/categories.routes.js';
+import { createQuestionBankRouter, createQuizzesRouter } from './modules/quizzes/quizzes.routes.js';
+import type { QuizStore } from './modules/quizzes/quizzes.store.js';
+import type { LiveRoomCoordinator } from './modules/sessions/live.gateway.js';
+import { createSessionsRouter } from './modules/sessions/sessions.routes.js';
+import type { SessionStore } from './modules/sessions/sessions.store.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
 
@@ -42,6 +62,14 @@ export const MODULAR_MONOLITH_MODULES = [
 export interface AppDependencies {
   authRepo: AuthRepository;
   categoryRepo: CategoryRepository;
+  quizStore: QuizStore;
+  attemptStore: AttemptStore;
+  sessionStore: SessionStore;
+  gamificationStore: GamificationStore;
+  analyticsStore: AnalyticsStore;
+  notificationStore: NotificationStore;
+  adminStore: AdminStore;
+  getLiveCoordinator?: () => LiveRoomCoordinator | null;
   checkPostgres: () => Promise<boolean>;
   checkRedis: () => Promise<boolean>;
   disableRateLimit?: boolean;
@@ -76,15 +104,17 @@ export function createApp(deps: AppDependencies): Express {
     ? undefined
     : rateLimit({
         windowMs: 15 * 60 * 1000,
-        max: 30,
+        max: 40,
         standardHeaders: true,
         legacyHeaders: false,
       });
 
   const authenticate = createAuthenticateMiddleware(deps.authRepo);
+  const optionalAuthenticate = createOptionalAuthenticateMiddleware(deps.authRepo);
   const authService = new AuthService(deps.authRepo);
   const usersService = new UsersService(deps.authRepo);
   const categoryRouters = createCategoryRouters(deps.categoryRepo, authenticate);
+  const gamificationRouters = createGamificationRouters(deps.gamificationStore, authenticate);
 
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
@@ -110,6 +140,28 @@ export function createApp(deps: AppDependencies): Express {
   app.use('/api/v1/users', createUsersRouter(usersService, authenticate));
   app.use('/api/v1/categories', categoryRouters.publicRouter);
   app.use('/api/v1/admin/categories', categoryRouters.adminRouter);
+  app.use(
+    '/api/v1/quizzes',
+    createQuizzesRouter(deps.quizStore, deps.attemptStore, authenticate, optionalAuthenticate),
+  );
+  app.use('/api/v1/question-bank', createQuestionBankRouter(deps.quizStore, authenticate));
+  app.use('/api/v1/attempts', createAttemptsRouter(deps.attemptStore, authenticate));
+  app.use(
+    '/api/v1/sessions',
+    createSessionsRouter(
+      deps.sessionStore,
+      deps.quizStore,
+      authenticate,
+      deps.getLiveCoordinator ?? (() => null),
+    ),
+  );
+  app.use('/api/v1/gamification', gamificationRouters.gamificationRouter);
+  app.use('/api/v1/achievements', gamificationRouters.achievementsRouter);
+  app.use('/api/v1/leaderboards', gamificationRouters.leaderboardsRouter);
+  app.use('/api/v1/analytics', createAnalyticsRouter(deps.analyticsStore, authenticate));
+  app.use('/api/v1/notifications', createNotificationsRouter(deps.notificationStore, authenticate));
+  app.use('/api/v1/reports', createReportsRouter(deps.adminStore, authenticate));
+  app.use('/api/v1/admin', createAdminRouter(deps.adminStore, authenticate));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

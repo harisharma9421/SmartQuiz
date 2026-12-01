@@ -19,26 +19,122 @@ function renderWithRouter(initialRoute: string) {
   );
 }
 
-describe('QuizPulse Web Foundation & Auth Routing', () => {
+describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
   beforeEach(() => {
     useAuthStore.getState().clearSession();
     vi.restoreAllMocks();
-    vi.spyOn(globalThis, 'fetch').mockResolvedValue(
-      new Response(JSON.stringify({ success: true, data: [] }), {
+    vi.spyOn(globalThis, 'fetch').mockImplementation(async (input) => {
+      const url = typeof input === 'string' ? input : input instanceof Request ? input.url : String(input);
+
+      if (url.includes('/gamification/me')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              totalXp: 250,
+              level: 2,
+              currentLevelFloorXp: 100,
+              nextLevelXp: 400,
+              progressPct: 50,
+              streak: { currentStreak: 4, longestStreak: 6, lastActivityDate: '2026-12-01' },
+              achievements: [],
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/analytics/student/overview')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              totalAttempts: 3,
+              totalQuestionsAnswered: 20,
+              totalCorrect: 17,
+              averageAccuracyPct: 85,
+              passRatePct: 100,
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/attempts/att-1')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              id: 'att-1',
+              quizId: 'q-1',
+              quizTitle: 'Distributed Systems Fundamentals',
+              quizDifficulty: 'MEDIUM',
+              status: 'IN_PROGRESS',
+              totalQuestions: 1,
+              maxScore: 100,
+              startedAt: new Date().toISOString(),
+              expiresAt: null,
+              remainingSec: null,
+              questions: [
+                {
+                  id: 'ques-1',
+                  type: 'MCQ',
+                  prompt: 'Which queue runs first in Node.js?',
+                  mediaUrl: null,
+                  points: 100,
+                  timeLimitSec: 30,
+                  options: [
+                    { id: 'o1', label: 'process.nextTick', orderIndex: 0 },
+                    { id: 'o2', label: 'Timers phase', orderIndex: 1 },
+                  ],
+                },
+              ],
+              savedAnswers: {},
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/analytics/admin/overview')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              totalUsers: 12,
+              dailyActiveLearners: 8,
+              quizzesCompleted: 45,
+              publishedQuizzes: 5,
+              liveRoomsToday: 2,
+              activeLiveRooms: 1,
+              openReports: 1,
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/notifications')) {
+        return new Response(
+          JSON.stringify({ success: true, data: { items: [], unreadCount: 0 } }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      return new Response(JSON.stringify({ success: true, data: [] }), {
         status: 200,
         headers: { 'Content-Type': 'application/json' },
-      }),
-    );
+      });
+    });
   });
 
-  it('validates 6-digit PIN on LandingPage before joining live room', async () => {
+  it('renders PUB-01 LandingPage with 6-box PIN validation', async () => {
     const user = userEvent.setup();
     renderWithRouter('/');
 
     expect(screen.getByText(/Interactive & Live Quizzes/i)).toBeInTheDocument();
-
-    const pinInput = screen.getByLabelText(/Room PIN Code/i);
-    await user.type(pinInput, '123');
+    const firstDigit = screen.getByLabelText('PIN digit 1');
+    await user.type(firstDigit, '12');
     await user.click(screen.getByRole('button', { name: /Join Live Room/i }));
 
     expect(screen.getByText(/6-digit code/i)).toBeInTheDocument();
@@ -53,7 +149,7 @@ describe('QuizPulse Web Foundation & Auth Routing', () => {
     expect(screen.getByText(/Password is required/i)).toBeInTheDocument();
   });
 
-  it('redirects STUDENT away from /admin and renders Student Dashboard when authenticated', () => {
+  it('renders STU-01 StudentDashboard with live XP, streak, and accuracy cards', async () => {
     useAuthStore.getState().setSession('fake-jwt-token', {
       id: 'u1',
       email: 'alex@quizpulse.dev',
@@ -69,8 +165,55 @@ describe('QuizPulse Web Foundation & Auth Routing', () => {
       createdAt: new Date().toISOString(),
     });
 
+    renderWithRouter('/admin'); // Role guard redirects STUDENT to /dashboard
+    expect(await screen.findByText(/Welcome back, Alex Rivera/i)).toBeInTheDocument();
+    expect(await screen.findByText(/4-Day Streak/i)).toBeInTheDocument();
+    expect(await screen.findByText('85%')).toBeInTheDocument();
+  });
+
+  it('renders STU-03 SelfPacedPlayer distraction-free arena and answer selection', async () => {
+    const user = userEvent.setup();
+    useAuthStore.getState().setSession('fake-jwt-token', {
+      id: 'u1',
+      email: 'alex@quizpulse.dev',
+      username: 'alex',
+      displayName: 'Alex Rivera',
+      role: 'STUDENT',
+      status: 'ACTIVE',
+      avatarUrl: null,
+      bio: null,
+      totalXp: 250,
+      level: 2,
+      preferences: {},
+      createdAt: new Date().toISOString(),
+    });
+
+    renderWithRouter('/play/att-1');
+    expect(await screen.findByText(/Which queue runs first in Node.js\?/i)).toBeInTheDocument();
+    const opt = screen.getByRole('radio', { name: /process\.nextTick/i });
+    await user.click(opt);
+    expect(opt).toHaveAttribute('aria-checked', 'true');
+  });
+
+  it('renders ADM-01 AdminConsole with live KPI bento row and audit log ledger', async () => {
+    useAuthStore.getState().setSession('admin-jwt-token', {
+      id: 'a1',
+      email: 'admin@quizpulse.dev',
+      username: 'admin',
+      displayName: 'Platform Admin',
+      role: 'ADMIN',
+      status: 'ACTIVE',
+      avatarUrl: null,
+      bio: null,
+      totalXp: 0,
+      level: 1,
+      preferences: {},
+      createdAt: new Date().toISOString(),
+    });
+
     renderWithRouter('/admin');
-    expect(screen.getByRole('heading', { name: /Student Dashboard/i })).toBeInTheDocument();
-    expect(screen.getByText(/Level 2 · 250 XP/i)).toBeInTheDocument();
+    expect(await screen.findByText(/Platform Moderation & Live Analytics/i)).toBeInTheDocument();
+    expect(await screen.findByText('45')).toBeInTheDocument();
+    expect(screen.getByText(/Immutable Ledger/i)).toBeInTheDocument();
   });
 });

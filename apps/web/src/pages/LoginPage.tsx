@@ -89,7 +89,13 @@ export function LoginPage() {
             </Button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <div className="mt-4 text-center">
+            <Link to="/forgot-password" className="text-xs font-semibold text-on-surface-variant hover:text-primary">
+              Forgot your password?
+            </Link>
+          </div>
+
+          <p className="mt-4 text-center text-sm text-slate-600">
             New to QuizPulse?{' '}
             <Link to="/register" className="font-semibold text-brand hover:underline">
               Create an account

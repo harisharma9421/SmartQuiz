@@ -61,3 +61,32 @@ export function createAuthenticateMiddleware(
     }
   };
 }
+
+export function createOptionalAuthenticateMiddleware(
+  userLookup?: UserStatusLookup,
+  secret: string = env.JWT_ACCESS_SECRET,
+): RequestHandler {
+  return async (req: Request, _res: Response, next: NextFunction) => {
+    const header = req.header('authorization');
+    if (!header || !header.startsWith('Bearer ')) {
+      return next();
+    }
+    try {
+      const token = header.slice('Bearer '.length).trim();
+      const claims = verifyAccessToken(token, secret);
+      if (userLookup) {
+        const status = await userLookup.findUserStatusById(claims.sub);
+        if (status !== 'ACTIVE') return next();
+      }
+      req.user = {
+        id: claims.sub,
+        email: claims.email,
+        username: claims.username,
+        role: claims.role,
+      };
+    } catch {
+      // Optional auth ignores malformed/expired tokens cleanly
+    }
+    return next();
+  };
+}

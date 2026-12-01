@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 :root {
-  --qp-primary: #6366f1;
-  --qp-primary-hover: #4f46e5;
-  --qp-secondary: #06b6d4;
-  --qp-xp: #f59e0b;
+  --qp-primary: #4648d4;
+  --qp-primary-hover: #2f2ebe;
+  --qp-secondary: #00687a;
+  --qp-xp: #825100;
   --qp-success: #10b981;
-  --qp-danger: #ef4444;
-  --qp-bg: #f8fafc;
+  --qp-danger: #ba1a1a;
+  --qp-bg: #f8f9ff;
   --qp-surface: #ffffff;
-  --qp-border: #e2e8f0;
-  --qp-text: #0f172a;
+  --qp-border: #c7c4d7;
+  --qp-text: #0d1c2e;
 }
 
 body {

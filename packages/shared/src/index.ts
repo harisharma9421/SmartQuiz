@@ -1,5 +1,6 @@
 export * from './enums.js';
 export * from './errors.js';
+export * from './dtos.js';
 export * from './scoring.js';
 export * from './schemas/auth.schemas.js';
 export * from './schemas/quiz.schemas.js';
