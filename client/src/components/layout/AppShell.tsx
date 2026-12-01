@@ -23,6 +23,7 @@ import {
   Zap,
 } from 'lucide-react';
 import { getLevelProgress, type NotificationDto, type Role } from '@quizpulse/shared';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { apiFetch } from '@/lib/api';
 import { cn } from '@/lib/utils';
 import { useAuthStore } from '@/store/auth.store';
@@ -162,14 +163,27 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         <div className="flex flex-col gap-3 px-4">
           <div className="rounded-xl bg-surface-container-low p-3">
-            <div className="flex items-center justify-between">
-              <div className="min-w-0">
-                <p className="truncate text-xs font-bold text-on-surface">{user.displayName}</p>
-                <p className="text-[11px] text-on-surface-variant">
-                  @{user.username} · Lv.{levelInfo.level}
-                </p>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex min-w-0 items-center gap-2.5">
+                {user.avatarUrl ? (
+                  <img
+                    src={user.avatarUrl}
+                    alt={user.displayName}
+                    className="h-8 w-8 shrink-0 rounded-lg object-cover"
+                  />
+                ) : (
+                  <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-primary text-xs font-bold text-on-primary">
+                    {user.displayName.slice(0, 2).toUpperCase()}
+                  </div>
+                )}
+                <div className="min-w-0">
+                  <p className="truncate text-xs font-bold text-on-surface">{user.displayName}</p>
+                  <p className="truncate text-[11px] text-on-surface-variant">
+                    @{user.username} · Lv.{levelInfo.level}
+                  </p>
+                </div>
               </div>
-              <span className="rounded-full bg-tertiary-fixed px-2 py-0.5 font-mono text-[10px] font-bold text-on-tertiary-fixed">
+              <span className="shrink-0 rounded-full bg-tertiary-fixed px-2 py-0.5 font-mono text-[10px] font-bold text-on-tertiary-fixed">
                 {user.totalXp} XP
               </span>
             </div>
@@ -249,6 +263,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <span className="absolute right-1.5 top-1.5 h-2 w-2 rounded-full bg-error" />
               )}
             </Link>
+
+            <ThemeToggle />
           </div>
         </header>
 

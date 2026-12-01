@@ -85,12 +85,17 @@ model User {
   email        String     @unique @db.VarChar(255)
   username     String     @unique @db.VarChar(50)
   passwordHash String
-  displayName  String     @db.VarChar(100)
-  role         Role       @default(STUDENT)
-  status       UserStatus @default(ACTIVE)
-  avatarUrl    String?
-  bio          String?    @db.VarChar(300)
-  preferences  Json       @default("{}")
+  displayName     String     @db.VarChar(100)
+  role            Role       @default(STUDENT)
+  status          UserStatus @default(ACTIVE)
+  avatarUrl       String?
+  country         String?    @db.VarChar(80)
+  age             Int?
+  educationStatus String?    @db.VarChar(60)
+  gender          String?    @db.VarChar(40)
+  quote           String?    @db.VarChar(200)
+  bio             String?    @db.VarChar(300)
+  preferences     Json       @default("{}")
   totalXp      Int        @default(0)
   level        Int        @default(1)
   lastLoginAt  DateTime?  @db.Timestamptz

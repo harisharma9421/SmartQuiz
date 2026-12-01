@@ -50,7 +50,12 @@
 | `displayName` | `VARCHAR(100)` | `NOT NULL` | |
 | `role` | `Role` | `DEFAULT STUDENT` | `STUDENT | INSTRUCTOR | ADMIN` |
 | `status` | `UserStatus` | `DEFAULT ACTIVE` | `ACTIVE | SUSPENDED` |
-| `avatarUrl` | `TEXT` | `NULL` | |
+| `avatarUrl` | `TEXT` | `NULL` | Cloudinary uploaded avatar `secure_url` |
+| `country` | `VARCHAR(80)` | `NULL` | User country/region |
+| `age` | `INTEGER` | `NULL` | Validated `5..120` |
+| `educationStatus` | `VARCHAR(60)` | `NULL` | `HIGH_SCHOOL | UNDERGRADUATE | GRADUATE | POSTGRADUATE | SELF_TAUGHT | PROFESSIONAL | EDUCATOR | OTHER` |
+| `gender` | `VARCHAR(40)` | `NULL` | `MALE | FEMALE | NON_BINARY | PREFER_NOT_TO_SAY | OTHER` |
+| `quote` | `VARCHAR(200)` | `NULL` | Personal scholar quote / motto |
 | `bio` | `VARCHAR(300)` | `NULL` | |
 | `preferences` | `JSONB` | `DEFAULT '{}'` | Theme, soundFX, emailOptIn |
 | `totalXp` | `INTEGER` | `DEFAULT 0` | Cached aggregate synced in tx with `XpTransaction` |

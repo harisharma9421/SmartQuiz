@@ -6,6 +6,7 @@ import type { Difficulty, QuizSummaryDto } from '@quizpulse/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { QuizCard } from '@/components/quiz/QuizCard';
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/ui/StateBoundary';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -173,6 +174,7 @@ export function ExplorePage() {
             QuizPulse
           </Link>
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link to="/login" className="text-sm font-semibold text-on-surface-variant hover:text-primary">
               Sign In
             </Link>

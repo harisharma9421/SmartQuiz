@@ -2,23 +2,144 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light Mode — Stitch Electric Scholar Design System (assets/15772474855640218214) */
 :root {
-  --qp-primary: #4648d4;
-  --qp-primary-hover: #2f2ebe;
-  --qp-secondary: #00687a;
-  --qp-xp: #825100;
-  --qp-success: #10b981;
-  --qp-danger: #ba1a1a;
-  --qp-bg: #f8f9ff;
-  --qp-surface: #ffffff;
-  --qp-border: #c7c4d7;
-  --qp-text: #0d1c2e;
+  color-scheme: light;
+  --qp-brand: 70 72 212;
+  --qp-brand-hover: 47 46 190;
+  --qp-brand-light: 225 224 255;
+  --qp-live: 0 104 122;
+  --qp-live-hover: 0 78 92;
+  --qp-live-light: 172 237 255;
+  --qp-xp: 130 81 0;
+  --qp-xp-light: 255 221 184;
+
+  --qp-surface: 248 249 255;
+  --qp-surface-bright: 248 249 255;
+  --qp-surface-dim: 204 219 243;
+  --qp-surface-tint: 73 75 214;
+  --qp-surface-variant: 213 227 252;
+  --qp-surface-container-lowest: 255 255 255;
+  --qp-surface-container-low: 239 244 255;
+  --qp-surface-container: 230 238 255;
+  --qp-surface-container-high: 220 233 255;
+  --qp-surface-container-highest: 213 227 252;
+
+  --qp-background: 248 249 255;
+  --qp-on-background: 13 28 46;
+  --qp-on-surface: 13 28 46;
+  --qp-on-surface-variant: 70 69 84;
+  --qp-outline: 118 117 134;
+  --qp-outline-variant: 199 196 215;
+
+  --qp-inverse-surface: 35 49 68;
+  --qp-inverse-on-surface: 234 241 255;
+  --qp-inverse-primary: 192 193 255;
+
+  --qp-primary: 70 72 212;
+  --qp-primary-container: 96 99 238;
+  --qp-primary-fixed: 225 224 255;
+  --qp-primary-fixed-dim: 192 193 255;
+  --qp-on-primary: 255 255 255;
+  --qp-on-primary-container: 255 251 255;
+  --qp-on-primary-fixed: 7 0 108;
+  --qp-on-primary-fixed-variant: 47 46 190;
+
+  --qp-secondary: 0 104 122;
+  --qp-secondary-container: 87 223 254;
+  --qp-secondary-fixed: 172 237 255;
+  --qp-secondary-fixed-dim: 76 215 246;
+  --qp-on-secondary: 255 255 255;
+  --qp-on-secondary-container: 0 97 114;
+  --qp-on-secondary-fixed: 0 31 38;
+  --qp-on-secondary-fixed-variant: 0 78 92;
+
+  --qp-tertiary: 130 81 0;
+  --qp-tertiary-container: 163 103 0;
+  --qp-tertiary-fixed: 255 221 184;
+  --qp-tertiary-fixed-dim: 255 185 95;
+  --qp-on-tertiary: 255 255 255;
+  --qp-on-tertiary-container: 255 251 255;
+  --qp-on-tertiary-fixed: 42 23 0;
+  --qp-on-tertiary-fixed-variant: 101 62 0;
+
+  --qp-error: 186 26 26;
+  --qp-error-container: 255 218 214;
+  --qp-on-error: 255 255 255;
+  --qp-on-error-container: 147 0 10;
+}
+
+/* Dark Mode — Stitch Electric Scholar Dark Design System (assets/11321731013785918167) */
+.dark {
+  color-scheme: dark;
+  --qp-brand: 99 102 241;
+  --qp-brand-hover: 129 140 248;
+  --qp-brand-light: 49 46 129;
+  --qp-live: 6 182 212;
+  --qp-live-hover: 34 211 238;
+  --qp-live-light: 22 78 99;
+  --qp-xp: 245 158 11;
+  --qp-xp-light: 120 53 15;
+
+  --qp-surface: 15 23 42;
+  --qp-surface-bright: 30 41 59;
+  --qp-surface-dim: 9 13 22;
+  --qp-surface-tint: 129 140 248;
+  --qp-surface-variant: 51 65 85;
+  --qp-surface-container-lowest: 21 31 50;
+  --qp-surface-container-low: 11 17 32;
+  --qp-surface-container: 30 41 59;
+  --qp-surface-container-high: 40 53 74;
+  --qp-surface-container-highest: 51 65 85;
+
+  --qp-background: 15 23 42;
+  --qp-on-background: 248 250 252;
+  --qp-on-surface: 248 250 252;
+  --qp-on-surface-variant: 148 163 184;
+  --qp-outline: 100 116 139;
+  --qp-outline-variant: 51 65 85;
+
+  --qp-inverse-surface: 241 245 249;
+  --qp-inverse-on-surface: 15 23 42;
+  --qp-inverse-primary: 70 72 212;
+
+  --qp-primary: 99 102 241;
+  --qp-primary-container: 67 56 202;
+  --qp-primary-fixed: 49 46 129;
+  --qp-primary-fixed-dim: 165 180 252;
+  --qp-on-primary: 255 255 255;
+  --qp-on-primary-container: 224 231 255;
+  --qp-on-primary-fixed: 224 231 255;
+  --qp-on-primary-fixed-variant: 199 210 254;
+
+  --qp-secondary: 34 211 238;
+  --qp-secondary-container: 14 116 144;
+  --qp-secondary-fixed: 22 78 99;
+  --qp-secondary-fixed-dim: 103 232 249;
+  --qp-on-secondary: 8 51 68;
+  --qp-on-secondary-container: 207 250 254;
+  --qp-on-secondary-fixed: 207 250 254;
+  --qp-on-secondary-fixed-variant: 165 243 252;
+
+  --qp-tertiary: 245 158 11;
+  --qp-tertiary-container: 180 83 9;
+  --qp-tertiary-fixed: 120 53 15;
+  --qp-tertiary-fixed-dim: 252 211 77;
+  --qp-on-tertiary: 255 255 255;
+  --qp-on-tertiary-container: 254 243 199;
+  --qp-on-tertiary-fixed: 254 243 199;
+  --qp-on-tertiary-fixed-variant: 253 230 138;
+
+  --qp-error: 248 113 113;
+  --qp-error-container: 127 29 29;
+  --qp-on-error: 69 10 10;
+  --qp-on-error-container: 254 202 202;
 }
 
 body {
   font-family: 'Inter', system-ui, -apple-system, sans-serif;
-  background-color: var(--qp-bg);
-  color: var(--qp-text);
+  background-color: rgb(var(--qp-background));
+  color: rgb(var(--qp-on-surface));
 }
 
 h1,

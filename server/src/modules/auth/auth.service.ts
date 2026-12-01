@@ -1,14 +1,16 @@
 import crypto from 'node:crypto';
 import argon2 from 'argon2';
 import jwt, { type SignOptions } from 'jsonwebtoken';
-import type {
-  AuthTokenResponseDto,
-  AuthUserDto,
-  LoginInput,
-  RegisterInput,
+import {
+  ErrorCodes,
+  type AuthTokenResponseDto,
+  type AuthUserDto,
+  type LoginInput,
+  type RegisterInput,
 } from '../../shared/index.js';
 import { env } from '../../config/env.js';
 import { Errors } from '../../lib/errors.js';
+import { UsernameRecommendationEngine } from '../users/username-engine.js';
 import { toAuthUserDto, type AuthRepository, type UserRecord } from './auth.repository.js';
 
 export interface RequestMeta {
@@ -25,12 +27,17 @@ function generateOpaqueToken(): string {
 }
 
 export class AuthService {
+  private readonly usernameEngine: UsernameRecommendationEngine;
+
   constructor(
     private readonly repo: AuthRepository,
     private readonly jwtSecret: string = env.JWT_ACCESS_SECRET,
     private readonly accessExpiresIn: string = env.JWT_ACCESS_EXPIRES_IN,
     private readonly refreshTtlDays: number = env.REFRESH_TOKEN_TTL_DAYS,
-  ) {}
+    usernameEngine?: UsernameRecommendationEngine,
+  ) {
+    this.usernameEngine = usernameEngine ?? new UsernameRecommendationEngine(repo);
+  }
 
   private signAccessToken(user: UserRecord): string {
     return jwt.sign(
@@ -82,7 +89,18 @@ export class AuthService {
 
     const existingUsername = await this.repo.findUserByUsername(input.username);
     if (existingUsername) {
-      throw Errors.conflict('This username is already taken');
+      const suggestions = await this.usernameEngine.generateVerifiedSuggestions({
+        requested: input.username,
+        fullName: input.displayName,
+      });
+      throw Errors.conflict(
+        'This username is already taken',
+        ErrorCodes.CONFLICT,
+        suggestions.map((suggestion) => ({
+          path: 'usernameSuggestion',
+          message: suggestion,
+        })),
+      );
     }
 
     const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
@@ -93,6 +111,7 @@ export class AuthService {
       passwordHash,
       role: input.role,
     });
+    this.usernameEngine.onUsernameCreated(user.username);
 
     return this.issueTokenPair(user, meta);
   }

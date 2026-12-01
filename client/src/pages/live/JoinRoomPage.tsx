@@ -6,6 +6,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ApiClientError, apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -59,13 +60,14 @@ export function JoinRoomPage() {
 
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-surface px-4 py-12">
-      <div className="mb-6 w-full max-w-md">
+      <div className="mb-6 flex w-full max-w-md items-center justify-between">
         <Link
           to={user ? '/dashboard' : '/'}
           className="inline-flex items-center gap-1.5 text-sm font-semibold text-on-surface-variant hover:text-primary"
         >
           <ArrowLeft className="h-4 w-4" /> Back
         </Link>
+        <ThemeToggle />
       </div>
 
       <Card className="w-full max-w-md overflow-hidden rounded-2xl border-0 bg-surface-container-lowest shadow-xl">

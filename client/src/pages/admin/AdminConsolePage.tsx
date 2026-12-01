@@ -517,7 +517,7 @@ export function AdminConsolePage({ initialTab = 'overview' }: { initialTab?: 'ov
                             role: e.target.value as Role,
                           })
                         }
-                        className="rounded-lg border border-outline-variant bg-white px-2.5 py-1 text-xs font-semibold"
+                        className="rounded-lg border border-outline-variant bg-surface-container-lowest px-2.5 py-1 text-xs font-semibold text-on-surface"
                       >
                         <option value="STUDENT">STUDENT</option>
                         <option value="INSTRUCTOR">INSTRUCTOR</option>

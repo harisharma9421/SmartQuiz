@@ -112,7 +112,7 @@ export function QuestionBankPage() {
               <select
                 value={categoryId || categoriesQuery.data?.[0]?.id || ''}
                 onChange={(e) => setCategoryId(e.target.value)}
-                className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                className="h-10 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface"
               >
                 {categoriesQuery.data?.map((c) => (
                   <option key={c.id} value={c.id}>
@@ -132,7 +132,7 @@ export function QuestionBankPage() {
                     ]);
                   }
                 }}
-                className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                className="h-10 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface"
               >
                 <option value="MCQ">MCQ</option>
                 <option value="MULTI_SELECT">Multi-Select</option>
@@ -141,7 +141,7 @@ export function QuestionBankPage() {
               <select
                 value={difficulty}
                 onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-                className="h-10 rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                className="h-10 rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface"
               >
                 <option value="EASY">Easy</option>
                 <option value="MEDIUM">Medium</option>

@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ApiClientError, apiFetch } from '@/lib/api';
 
 export function ForgotPasswordPage() {
@@ -37,7 +38,10 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-surface px-4 py-12">
+    <div className="relative flex min-h-screen items-center justify-center bg-surface px-4 py-12">
+      <div className="fixed right-4 top-4 z-10">
+        <ThemeToggle />
+      </div>
       <Card className="w-full max-w-md rounded-2xl border-0 bg-surface-container-lowest shadow-lg">
         <CardHeader className="text-center">
           <Link

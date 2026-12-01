@@ -30,8 +30,8 @@ export const Errors = {
     new AppError(403, ErrorCodes.ACCOUNT_SUSPENDED, 'Your account has been suspended'),
   notFound: (message = 'Resource not found') =>
     new AppError(404, ErrorCodes.NOT_FOUND, message),
-  conflict: (message: string, code: ErrorCode = ErrorCodes.CONFLICT) =>
-    new AppError(409, code, message),
+  conflict: (message: string, code: ErrorCode = ErrorCodes.CONFLICT, details?: ApiErrorDetail[]) =>
+    new AppError(409, code, message, details),
   rateLimited: (message = 'Too many requests, please try again later') =>
     new AppError(429, ErrorCodes.RATE_LIMITED, message),
 };

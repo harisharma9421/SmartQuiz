@@ -94,7 +94,7 @@ export function AttemptReviewPage() {
                   <span
                     className={`inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold ${
                       item.isCorrect
-                        ? 'bg-emerald-50 text-emerald-700'
+                        ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-200'
                         : 'bg-error-container text-on-error-container'
                     }`}
                   >
@@ -118,7 +118,7 @@ export function AttemptReviewPage() {
                         key={opt.id}
                         className={`flex items-center justify-between rounded-xl px-4 py-2.5 text-sm ${
                           opt.isCorrect
-                            ? 'bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-300'
+                            ? 'bg-emerald-50 font-semibold text-emerald-900 ring-1 ring-emerald-300 dark:bg-emerald-950/50 dark:text-emerald-100 dark:ring-emerald-700'
                             : wasSelected
                               ? 'bg-error-container/50 text-on-error-container ring-1 ring-error/40'
                               : 'bg-surface-container-low text-on-surface-variant'

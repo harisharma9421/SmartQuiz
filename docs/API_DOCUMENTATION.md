@@ -71,10 +71,12 @@
 ### 2.3 Users & Roles (`users`, `roles`)
 | Method | Path | Auth | Body / Query | Notes |
 | --- | --- | --- | --- | --- |
+| `GET` | `/users/username-availability` | Public / Optional Auth | `?username=&fullName=&country=` | Checks uniqueness via Prefix Trie + HashSet + single-batch PostgreSQL B-Tree lookup; returns up to 5 suggestions when taken |
 | `GET` | `/users/me/profile` | Auth | — | Full private profile + preferences |
-| `PATCH` | `/users/me/profile` | Auth | `{ displayName?, bio?, avatarUrl?, preferences? }` | |
+| `POST` | `/users/me/avatar/signature` | Auth | — | Generates server-signed Cloudinary Upload API SHA-1 signature (`CLOUDINARY_*`) |
+| `PATCH` | `/users/me/profile` | Auth | `{ displayName?, username?, country?, age?, educationStatus?, gender?, quote?, bio?, avatarUrl?, preferences? }` | Returns `409` with `usernameSuggestion` details if username is taken |
 | `PATCH` | `/users/me/password` | Auth | `{ currentPassword, newPassword }` | Revokes old refresh tokens |
-| `GET` | `/users/:username` | Public | — | Public profile, level, badges (no email) |
+| `GET` | `/users/:username` | Public | — | Public profile, metadata, level, quote, badges (no email) |
 
 ### 2.4 Categories (`quizzes` / `admin`)
 | Method | Path | Auth | Body / Query | Notes |

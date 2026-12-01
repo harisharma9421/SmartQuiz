@@ -48,3 +48,46 @@ export type ReportTargetType = (typeof ReportTargetTypes)[number];
 
 export const ReportStatuses = ['OPEN', 'UNDER_REVIEW', 'RESOLVED', 'DISMISSED'] as const;
 export type ReportStatus = (typeof ReportStatuses)[number];
+
+export const EducationStatuses = [
+  'HIGH_SCHOOL',
+  'UNDERGRADUATE',
+  'GRADUATE',
+  'POSTGRADUATE',
+  'SELF_TAUGHT',
+  'PROFESSIONAL',
+  'EDUCATOR',
+  'OTHER',
+] as const;
+export type EducationStatus = (typeof EducationStatuses)[number];
+
+export const EDUCATION_STATUS_LABELS: Record<EducationStatus, string> = {
+  HIGH_SCHOOL: 'High School Student',
+  UNDERGRADUATE: 'Undergraduate / Bachelor’s',
+  GRADUATE: 'Graduate / Master’s',
+  POSTGRADUATE: 'Postgraduate / PhD',
+  SELF_TAUGHT: 'Self-Taught Learner',
+  PROFESSIONAL: 'Working Professional',
+  EDUCATOR: 'Educator / Faculty',
+  OTHER: 'Other',
+};
+
+export const GenderOptions = [
+  'MALE',
+  'FEMALE',
+  'NON_BINARY',
+  'PREFER_NOT_TO_SAY',
+  'OTHER',
+] as const;
+export type GenderOption = (typeof GenderOptions)[number];
+
+export const GENDER_LABELS: Record<GenderOption, string> = {
+  MALE: 'Male',
+  FEMALE: 'Female',
+  NON_BINARY: 'Non-Binary',
+  PREFER_NOT_TO_SAY: 'Prefer not to say',
+  OTHER: 'Other',
+};
+
+export const ThemeModes = ['light', 'dark', 'system'] as const;
+export type ThemeMode = (typeof ThemeModes)[number];

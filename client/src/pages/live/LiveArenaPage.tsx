@@ -27,6 +27,7 @@ import type {
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -211,9 +212,12 @@ export function LiveArenaPage() {
           <span className="font-headline text-sm font-bold uppercase tracking-tight">
             {isHost ? 'Host Live Control' : 'Live Arena Round'}
           </span>
-          <span className="rounded-full bg-surface-container px-2.5 py-1 font-mono text-xs font-bold text-primary">
-            PIN {pin.slice(0, 3)}-{pin.slice(3)}
-          </span>
+          <div className="flex items-center gap-2">
+            <span className="rounded-full bg-surface-container px-2.5 py-1 font-mono text-xs font-bold text-primary">
+              PIN {pin.slice(0, 3)}-{pin.slice(3)}
+            </span>
+            <ThemeToggle className="h-8 w-8 px-0" />
+          </div>
         </div>
       </header>
 
@@ -403,7 +407,7 @@ export function LiveArenaPage() {
                     className={`relative flex min-h-[68px] w-full items-center justify-between rounded-xl p-3.5 text-left shadow-sm transition-all ${
                       reveal
                         ? isCorrect
-                          ? 'bg-emerald-100 text-emerald-950 ring-2 ring-emerald-600'
+                          ? 'bg-emerald-100 text-emerald-950 ring-2 ring-emerald-600 dark:bg-emerald-950/70 dark:text-emerald-100 dark:ring-emerald-400'
                           : isSelected
                             ? 'bg-error-container text-on-error-container opacity-90'
                             : 'bg-surface-container-low opacity-60'

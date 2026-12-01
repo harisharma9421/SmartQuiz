@@ -129,7 +129,7 @@ export function InstructorQuizzesPage() {
                   rows={2}
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="w-full rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                  className="w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 py-2 text-sm text-on-surface placeholder:text-on-surface-variant/70"
                   placeholder="Topics covered, learning objectives..."
                 />
               </div>
@@ -140,7 +140,7 @@ export function InstructorQuizzesPage() {
                 <select
                   value={categoryId || categoriesQuery.data?.[0]?.id || ''}
                   onChange={(e) => setCategoryId(e.target.value)}
-                  className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                  className="h-10 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface"
                 >
                   {categoriesQuery.data?.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -157,7 +157,7 @@ export function InstructorQuizzesPage() {
                   <select
                     value={difficulty}
                     onChange={(e) => setDifficulty(e.target.value as Difficulty)}
-                    className="h-10 w-full rounded-lg border border-slate-300 bg-white px-3 text-sm"
+                    className="h-10 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-3 text-sm text-on-surface"
                   >
                     <option value="EASY">Easy</option>
                     <option value="MEDIUM">Medium</option>

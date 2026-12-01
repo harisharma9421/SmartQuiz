@@ -19,6 +19,7 @@ import { pinCodeSchema, type QuizSummaryDto } from '@quizpulse/shared';
 import { QuizCard } from '@/components/quiz/QuizCard';
 import { Alert } from '@/components/ui/Alert';
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/ui/StateBoundary';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ApiClientError, apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -182,6 +183,8 @@ export function LandingPage() {
           </nav>
 
           <div className="flex shrink-0 items-center gap-3">
+            <ThemeToggle />
+
             <Link
               to="/join"
               className="inline-flex items-center gap-2 rounded-full bg-surface-container px-3.5 py-1.5 text-xs font-semibold text-secondary transition-colors hover:bg-surface-container-high"

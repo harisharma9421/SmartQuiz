@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { ErrorState } from '@/components/ui/StateBoundary';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -203,5 +204,14 @@ export function QuizDetailPage() {
     </div>
   );
 
-  return user ? <AppShell>{body}</AppShell> : <div className="min-h-screen bg-surface p-6">{body}</div>;
+  return user ? (
+    <AppShell>{body}</AppShell>
+  ) : (
+    <div className="min-h-screen bg-surface p-6">
+      <div className="mx-auto mb-4 flex max-w-4xl justify-end">
+        <ThemeToggle />
+      </div>
+      {body}
+    </div>
+  );
 }

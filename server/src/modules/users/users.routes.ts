@@ -1,12 +1,41 @@
 import { Router, type RequestHandler } from 'express';
-import { changePasswordSchema, updateProfileSchema } from '../../shared/index.js';
+import {
+  changePasswordSchema,
+  updateProfileSchema,
+  usernameAvailabilityQuerySchema,
+} from '../../shared/index.js';
 import { Errors } from '../../lib/errors.js';
 import { asyncHandler, sendSuccess } from '../../lib/http.js';
-import { validateBody } from '../../middleware/validate.js';
+import { validateBody, validateQuery } from '../../middleware/validate.js';
 import type { UsersService } from './users.service.js';
 
-export function createUsersRouter(usersService: UsersService, authenticate: RequestHandler): Router {
+export function createUsersRouter(
+  usersService: UsersService,
+  authenticate: RequestHandler,
+  optionalAuthenticate?: RequestHandler,
+): Router {
   const router = Router();
+  const maybeAuth: RequestHandler = optionalAuthenticate ?? ((_req, _res, next) => next());
+
+  router.get(
+    '/username-availability',
+    maybeAuth,
+    validateQuery(usernameAvailabilityQuerySchema),
+    asyncHandler(async (req, res) => {
+      const { username, fullName, country } = req.query as unknown as {
+        username: string;
+        fullName?: string;
+        country?: string;
+      };
+      const result = await usersService.checkUsernameAvailability({
+        requestedUsername: username,
+        currentUserId: req.user?.id,
+        fullName,
+        country,
+      });
+      return sendSuccess(res, result);
+    }),
+  );
 
   router.get(
     '/me/profile',
@@ -15,6 +44,16 @@ export function createUsersRouter(usersService: UsersService, authenticate: Requ
       if (!req.user) throw Errors.unauthorized();
       const profile = await usersService.getMyProfile(req.user.id);
       return sendSuccess(res, profile);
+    }),
+  );
+
+  router.post(
+    '/me/avatar/signature',
+    authenticate,
+    asyncHandler(async (req, res) => {
+      if (!req.user) throw Errors.unauthorized();
+      const signaturePayload = usersService.createAvatarUploadSignature(req.user.id);
+      return sendSuccess(res, signaturePayload);
     }),
   );
 

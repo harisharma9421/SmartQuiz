@@ -2,21 +2,21 @@
 
 > **Version:** 1.0.0  
 > **Visual Direction:** *Electric Scholar* — high-clarity academic SaaS meets real-time live quiz arena precision.  
-> **Stitch Design System Reference:** `projects/18142431311778407337` / `assets/15772474855640218214` (design-time reference; implemented cleanly in React + Tailwind inside `client/`).
+> **Stitch Design System Reference:** Light Mode `assets/15772474855640218214` & Dark Mode `assets/11321731013785918167` inside Stitch project `18142431311778407337` (implemented via CSS custom properties in `client/src/index.css` and `client/tailwind.config.ts`).
 
 ---
 
-## 1. Design Tokens (`client/tailwind.config.ts`)
+## 1. Dual-Theme Design Tokens (`client/src/index.css` & `client/tailwind.config.ts`)
 
-| Token | Role | Value |
-| --- | --- | --- |
-| `primary` / `primary-container` | Brand CTAs, active tabs, selected states | `#4648d4` / `#6063ee` |
-| `secondary` / `secondary-container` | Live multiplayer & timer accents | `#00687a` / `#57dffe` |
-| `tertiary` / `tertiary-fixed` | XP badges, streaks, podium highlights | `#825100` / `#ffddb8` |
-| `error` / `error-container` | Validation errors, critical timer, moderation | `#ba1a1a` / `#ffdad6` |
-| `surface` / `surface-container-lowest` | Page canvas & card containers | `#f8f9ff` / `#ffffff` |
-| `surface-container-low` / `surface-container` | Subtle wells, inputs, metric strips | `#eff4ff` / `#e6eeff` |
-| `on-surface` / `on-surface-variant` | Primary ink & secondary copy | `#0d1c2e` / `#464554` |
+| Token | Role | Light Mode (`:root`) | Dark Mode (`.dark`) |
+| --- | --- | --- | --- |
+| `primary` / `primary-container` | Brand CTAs, active tabs, selected states | `#4648d4` / `#6063ee` | `#6366f1` / `#4338ca` |
+| `secondary` / `secondary-container` | Live multiplayer & timer accents | `#00687a` / `#57dffe` | `#22d3ee` / `#0e7490` |
+| `tertiary` / `tertiary-fixed` | XP badges, streaks, podium highlights | `#825100` / `#ffddb8` | `#f59e0b` / `#78350f` |
+| `error` / `error-container` | Validation errors, critical timer, moderation | `#ba1a1a` / `#ffdad6` | `#f87171` / `#7f1d1d` |
+| `surface` / `surface-container-lowest` | Page canvas & card containers | `#f8f9ff` / `#ffffff` | `#0f172a` / `#151f32` |
+| `surface-container-low` / `surface-container` | Subtle wells, inputs, metric strips | `#eff4ff` / `#e6eeff` | `#0b1120` / `#1e293b` |
+| `on-surface` / `on-surface-variant` | Primary ink & secondary copy | `#0d1c2e` / `#464554` | `#f8fafc` / `#94a3b8` |
 
 ### Typography
 - **Display / Headings (`Plus Jakarta Sans`)**

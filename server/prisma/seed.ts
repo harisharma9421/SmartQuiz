@@ -120,6 +120,10 @@ async function seed() {
       passwordHash: defaultPass,
       role: 'INSTRUCTOR',
       status: 'ACTIVE',
+      country: 'United Kingdom',
+      educationStatus: 'EDUCATOR',
+      gender: 'FEMALE',
+      quote: 'Clarity is the hallmark of deep systems mastery.',
       bio: 'Distributed systems & TypeScript curriculum designer.',
     },
   });
@@ -134,6 +138,12 @@ async function seed() {
       passwordHash: defaultPass,
       role: 'STUDENT',
       status: 'ACTIVE',
+      country: 'United States',
+      age: 21,
+      educationStatus: 'UNDERGRADUATE',
+      gender: 'NON_BINARY',
+      quote: 'The expert in anything was once a beginner.',
+      bio: 'Computer science undergrad exploring distributed systems.',
     },
   });
 

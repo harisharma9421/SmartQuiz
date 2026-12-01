@@ -8,6 +8,7 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/Card';
 import { Input } from '@/components/ui/Input';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ApiClientError, apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -47,21 +48,27 @@ export function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-slate-50 px-4 py-12">
-      <Card className="w-full max-w-md">
+    <div className="relative flex min-h-screen items-center justify-center bg-surface px-4 py-12 text-on-surface">
+      <div className="fixed right-4 top-4 z-10">
+        <ThemeToggle />
+      </div>
+
+      <Card className="w-full max-w-md rounded-2xl border border-outline-variant/60 bg-surface-container-lowest shadow-lg">
         <CardHeader className="text-center">
           <Link to="/" className="mx-auto mb-2 flex h-11 w-11 items-center justify-center rounded-xl bg-brand text-white">
             <Zap className="h-6 w-6" />
           </Link>
           <CardTitle className="text-2xl">Sign in to QuizPulse</CardTitle>
-          <p className="text-sm text-slate-500">Continue your learning streak or host a live room.</p>
+          <p className="text-sm text-on-surface-variant">
+            Continue your learning streak or host a live room.
+          </p>
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
             {serverError && <Alert variant="error">{serverError}</Alert>}
 
             <div>
-              <label htmlFor="emailOrUsername" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="emailOrUsername" className="mb-1.5 block text-sm font-medium text-on-surface">
                 Email or Username
               </label>
               <Input
@@ -70,17 +77,17 @@ export function LoginPage() {
                 {...register('emailOrUsername')}
               />
               {errors.emailOrUsername && (
-                <p className="mt-1 text-xs text-red-600">{errors.emailOrUsername.message}</p>
+                <p className="mt-1 text-xs text-error">{errors.emailOrUsername.message}</p>
               )}
             </div>
 
             <div>
-              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-slate-700">
+              <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-on-surface">
                 Password
               </label>
               <Input id="password" type="password" placeholder="••••••••" {...register('password')} />
               {errors.password && (
-                <p className="mt-1 text-xs text-red-600">{errors.password.message}</p>
+                <p className="mt-1 text-xs text-error">{errors.password.message}</p>
               )}
             </div>
 
@@ -95,9 +102,9 @@ export function LoginPage() {
             </Link>
           </div>
 
-          <p className="mt-4 text-center text-sm text-slate-600">
+          <p className="mt-4 text-center text-sm text-on-surface-variant">
             New to QuizPulse?{' '}
-            <Link to="/register" className="font-semibold text-brand hover:underline">
+            <Link to="/register" className="font-semibold text-primary hover:underline">
               Create an account
             </Link>
           </p>

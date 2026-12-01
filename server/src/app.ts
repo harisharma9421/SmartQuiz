@@ -39,6 +39,7 @@ import type { QuizStore } from './modules/quizzes/quizzes.store.js';
 import type { LiveRoomCoordinator } from './modules/sessions/live.gateway.js';
 import { createSessionsRouter } from './modules/sessions/sessions.routes.js';
 import type { SessionStore } from './modules/sessions/sessions.store.js';
+import { UsernameRecommendationEngine } from './modules/users/username-engine.js';
 import { createUsersRouter } from './modules/users/users.routes.js';
 import { UsersService } from './modules/users/users.service.js';
 
@@ -111,8 +112,15 @@ export function createApp(deps: AppDependencies): Express {
 
   const authenticate = createAuthenticateMiddleware(deps.authRepo);
   const optionalAuthenticate = createOptionalAuthenticateMiddleware(deps.authRepo);
-  const authService = new AuthService(deps.authRepo);
-  const usersService = new UsersService(deps.authRepo);
+  const usernameEngine = new UsernameRecommendationEngine(deps.authRepo);
+  const authService = new AuthService(
+    deps.authRepo,
+    env.JWT_ACCESS_SECRET,
+    env.JWT_ACCESS_EXPIRES_IN,
+    env.REFRESH_TOKEN_TTL_DAYS,
+    usernameEngine,
+  );
+  const usersService = new UsersService(deps.authRepo, usernameEngine);
   const categoryRouters = createCategoryRouters(deps.categoryRepo, authenticate);
   const gamificationRouters = createGamificationRouters(deps.gamificationStore, authenticate);
 
@@ -137,7 +145,7 @@ export function createApp(deps: AppDependencies): Express {
   });
 
   app.use('/api/v1/auth', createAuthRouter(authService, authenticate, authRateLimiter));
-  app.use('/api/v1/users', createUsersRouter(usersService, authenticate));
+  app.use('/api/v1/users', createUsersRouter(usersService, authenticate, optionalAuthenticate));
   app.use('/api/v1/categories', categoryRouters.publicRouter);
   app.use('/api/v1/admin/categories', categoryRouters.adminRouter);
   app.use(

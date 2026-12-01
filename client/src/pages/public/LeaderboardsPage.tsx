@@ -6,6 +6,7 @@ import type { LeaderboardRowDto } from '@quizpulse/shared';
 import { AppShell } from '@/components/layout/AppShell';
 import { Card } from '@/components/ui/Card';
 import { EmptyState, ErrorState } from '@/components/ui/StateBoundary';
+import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -128,9 +129,12 @@ export function LeaderboardsPage() {
             </span>
             QuizPulse
           </Link>
-          <Link to="/explore" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
-            <Trophy className="h-4 w-4" /> Explore Quizzes
-          </Link>
+          <div className="flex items-center gap-3">
+            <ThemeToggle />
+            <Link to="/explore" className="inline-flex items-center gap-1 text-sm font-semibold text-primary">
+              <Trophy className="h-4 w-4" /> Explore Quizzes
+            </Link>
+          </div>
         </div>
       </header>
       <main className="mx-auto max-w-5xl px-6 py-10">{body}</main>

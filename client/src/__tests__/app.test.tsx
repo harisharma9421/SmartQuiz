@@ -114,6 +114,56 @@ describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
         );
       }
 
+      if (url.includes('/users/username-availability')) {
+        const parsed = new URL(url, 'http://localhost');
+        const requested = (parsed.searchParams.get('username') ?? '').toLowerCase();
+        const taken = requested === 'taken_handle';
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              requested,
+              normalized: requested,
+              valid: true,
+              available: !taken,
+              isCurrent: false,
+              reason: taken ? 'This username is already taken' : undefined,
+              suggestions: taken ? ['alex_rivera_dev', 'alex_in_01'] : [],
+              algorithm: 'PrefixTrie+HashSet+BatchBTreeLookup',
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
+      if (url.includes('/users/me/profile')) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: {
+              id: 'u1',
+              email: 'alex@quizpulse.dev',
+              username: 'alex_rivera_dev',
+              displayName: 'Alex Rivera',
+              role: 'STUDENT',
+              status: 'ACTIVE',
+              avatarUrl: null,
+              country: 'India',
+              age: 22,
+              educationStatus: 'UNDERGRADUATE',
+              gender: 'MALE',
+              quote: 'Keep shipping and learning.',
+              bio: null,
+              totalXp: 250,
+              level: 2,
+              preferences: { theme: 'dark', soundFx: true, emailOptIn: true },
+              createdAt: new Date().toISOString(),
+            },
+          }),
+          { status: 200, headers: { 'Content-Type': 'application/json' } },
+        );
+      }
+
       if (url.includes('/notifications')) {
         return new Response(
           JSON.stringify({ success: true, data: { items: [], unreadCount: 0 } }),
@@ -158,6 +208,11 @@ describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
       role: 'STUDENT',
       status: 'ACTIVE',
       avatarUrl: null,
+      country: null,
+      age: null,
+      educationStatus: null,
+      gender: null,
+      quote: null,
       bio: null,
       totalXp: 250,
       level: 2,
@@ -181,6 +236,11 @@ describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
       role: 'STUDENT',
       status: 'ACTIVE',
       avatarUrl: null,
+      country: null,
+      age: null,
+      educationStatus: null,
+      gender: null,
+      quote: null,
       bio: null,
       totalXp: 250,
       level: 2,
@@ -204,6 +264,11 @@ describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
       role: 'ADMIN',
       status: 'ACTIVE',
       avatarUrl: null,
+      country: null,
+      age: null,
+      educationStatus: null,
+      gender: null,
+      quote: null,
       bio: null,
       totalXp: 0,
       level: 1,
@@ -215,5 +280,52 @@ describe('QuizPulse Stitch-Converted React UI End-to-End', () => {
     expect(await screen.findByText(/Platform Moderation & Live Analytics/i)).toBeInTheDocument();
     expect(await screen.findByText('45')).toBeInTheDocument();
     expect(screen.getByText(/Immutable Ledger/i)).toBeInTheDocument();
+  });
+
+  it('supports extended profile fields, username conflict suggestions, and light/dark theme toggle', async () => {
+    const user = userEvent.setup();
+    useAuthStore.getState().setSession('fake-jwt-token', {
+      id: 'u1',
+      email: 'alex@quizpulse.dev',
+      username: 'alex',
+      displayName: 'Alex Rivera',
+      role: 'STUDENT',
+      status: 'ACTIVE',
+      avatarUrl: null,
+      country: 'India',
+      age: 22,
+      educationStatus: 'UNDERGRADUATE',
+      gender: 'MALE',
+      quote: 'Stay curious.',
+      bio: null,
+      totalXp: 250,
+      level: 2,
+      preferences: { theme: 'light' },
+      createdAt: new Date().toISOString(),
+    });
+
+    renderWithRouter('/profile');
+    expect(await screen.findByLabelText('Full Name')).toHaveValue('Alex Rivera');
+    expect(screen.getByLabelText('Country')).toHaveValue('India');
+    expect(screen.getByLabelText('Age')).toHaveValue(22);
+    expect(screen.getByLabelText('Education Status')).toHaveValue('UNDERGRADUATE');
+    expect(screen.getByLabelText('Gender')).toHaveValue('MALE');
+    expect(screen.getByLabelText('Personal Quote / Motto')).toHaveValue('Stay curious.');
+
+    const usernameInput = screen.getByLabelText('Unique Username');
+    await user.clear(usernameInput);
+    await user.type(usernameInput, 'taken_handle');
+
+    expect(await screen.findByText(/This username is already taken/i)).toBeInTheDocument();
+    const suggestionBtn = await screen.findByRole('button', { name: '@alex_rivera_dev' });
+    await user.click(suggestionBtn);
+    expect(usernameInput).toHaveValue('alex_rivera_dev');
+
+    // Toggle dark mode via Appearance selector
+    await user.click(screen.getByRole('button', { name: 'Dark' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(true);
+
+    await user.click(screen.getByRole('button', { name: 'Light' }));
+    expect(document.documentElement.classList.contains('dark')).toBe(false);
   });
 });

@@ -522,7 +522,7 @@ export function QuizBuilderPage() {
                     />
 
                     {opt.isCorrect && (
-                      <span className="hidden rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold uppercase text-emerald-800 sm:inline">
+                      <span className="hidden rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold uppercase text-emerald-800 dark:bg-emerald-950/70 dark:text-emerald-200 sm:inline">
                         Correct ✓
                       </span>
                     )}

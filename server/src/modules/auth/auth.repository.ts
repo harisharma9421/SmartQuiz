@@ -1,5 +1,5 @@
 import type { PrismaClient, Role, UserStatus } from '@prisma/client';
-import type { AuthUserDto } from '../../shared/index.js';
+import type { AuthUserDto, EducationStatus, GenderOption } from '../../shared/index.js';
 
 export interface UserRecord {
   id: string;
@@ -10,6 +10,11 @@ export interface UserRecord {
   role: Role;
   status: UserStatus;
   avatarUrl: string | null;
+  country: string | null;
+  age: number | null;
+  educationStatus: EducationStatus | null;
+  gender: GenderOption | null;
+  quote: string | null;
   bio: string | null;
   preferences: Record<string, unknown>;
   totalXp: number;
@@ -39,6 +44,8 @@ export interface AuthRepository {
   findUserByEmailOrUsername(emailOrUsername: string): Promise<UserRecord | null>;
   findUserById(id: string): Promise<UserRecord | null>;
   findUserByUsername(username: string): Promise<UserRecord | null>;
+  listUsernames(): Promise<string[]>;
+  findExistingUsernames(usernames: string[]): Promise<string[]>;
   findUserStatusById(id: string): Promise<'ACTIVE' | 'SUSPENDED' | null>;
   createUser(input: {
     email: string;
@@ -51,7 +58,13 @@ export interface AuthRepository {
   updateProfile(
     userId: string,
     input: {
+      username?: string;
       displayName?: string;
+      country?: string | null;
+      age?: number | null;
+      educationStatus?: EducationStatus | null;
+      gender?: GenderOption | null;
+      quote?: string | null;
       bio?: string | null;
       avatarUrl?: string | null;
       preferences?: Record<string, unknown>;
@@ -112,6 +125,11 @@ export function toAuthUserDto(user: UserRecord): AuthUserDto {
     role: user.role,
     status: user.status,
     avatarUrl: user.avatarUrl,
+    country: user.country,
+    age: user.age,
+    educationStatus: user.educationStatus,
+    gender: user.gender,
+    quote: user.quote,
     bio: user.bio,
     totalXp: user.totalXp,
     level: user.level,
@@ -129,6 +147,11 @@ function mapPrismaUser(row: {
   role: Role;
   status: UserStatus;
   avatarUrl: string | null;
+  country: string | null;
+  age: number | null;
+  educationStatus: string | null;
+  gender: string | null;
+  quote: string | null;
   bio: string | null;
   preferences: unknown;
   totalXp: number;
@@ -137,6 +160,8 @@ function mapPrismaUser(row: {
 }): UserRecord {
   return {
     ...row,
+    educationStatus: (row.educationStatus as EducationStatus | null) ?? null,
+    gender: (row.gender as GenderOption | null) ?? null,
     preferences:
       row.preferences && typeof row.preferences === 'object' && !Array.isArray(row.preferences)
         ? (row.preferences as Record<string, unknown>)
@@ -167,6 +192,23 @@ export class PrismaAuthRepository implements AuthRepository {
       where: { username: username.trim().toLowerCase() },
     });
     return row ? mapPrismaUser(row) : null;
+  }
+
+  async listUsernames(): Promise<string[]> {
+    const rows = await this.prisma.user.findMany({
+      select: { username: true },
+    });
+    return rows.map((r) => r.username);
+  }
+
+  async findExistingUsernames(usernames: string[]): Promise<string[]> {
+    if (usernames.length === 0) return [];
+    const normalized = usernames.map((u) => u.trim().toLowerCase());
+    const rows = await this.prisma.user.findMany({
+      where: { username: { in: normalized } },
+      select: { username: true },
+    });
+    return rows.map((r) => r.username);
   }
 
   async findUserStatusById(id: string): Promise<'ACTIVE' | 'SUSPENDED' | null> {
@@ -210,7 +252,13 @@ export class PrismaAuthRepository implements AuthRepository {
   async updateProfile(
     userId: string,
     input: {
+      username?: string;
       displayName?: string;
+      country?: string | null;
+      age?: number | null;
+      educationStatus?: EducationStatus | null;
+      gender?: GenderOption | null;
+      quote?: string | null;
       bio?: string | null;
       avatarUrl?: string | null;
       preferences?: Record<string, unknown>;
@@ -219,7 +267,13 @@ export class PrismaAuthRepository implements AuthRepository {
     const updated = await this.prisma.user.update({
       where: { id: userId },
       data: {
+        ...(input.username !== undefined ? { username: input.username } : {}),
         ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
+        ...(input.country !== undefined ? { country: input.country } : {}),
+        ...(input.age !== undefined ? { age: input.age } : {}),
+        ...(input.educationStatus !== undefined ? { educationStatus: input.educationStatus } : {}),
+        ...(input.gender !== undefined ? { gender: input.gender } : {}),
+        ...(input.quote !== undefined ? { quote: input.quote } : {}),
         ...(input.bio !== undefined ? { bio: input.bio } : {}),
         ...(input.avatarUrl !== undefined ? { avatarUrl: input.avatarUrl } : {}),
         ...(input.preferences !== undefined ? { preferences: input.preferences as object } : {}),

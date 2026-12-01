@@ -22,7 +22,9 @@ import {
   type CreateQuestionInput,
   type CreateQuizInput,
   type EditorQuestionDto,
+  type EducationStatus,
   type GamificationSummaryDto,
+  type GenderOption,
   type LeaderboardRowDto,
   type NotificationDto,
   type QuestionBankItemDto,
@@ -182,6 +184,13 @@ export function createInMemoryTestDeps(overrides?: {
       for (const u of users.values()) if (u.username === n) return u;
       return null;
     }
+    async listUsernames() {
+      return [...users.values()].map((u) => u.username);
+    }
+    async findExistingUsernames(usernames: string[]) {
+      const lookup = new Set(usernames.map((u) => u.trim().toLowerCase()));
+      return [...users.values()].filter((u) => lookup.has(u.username)).map((u) => u.username);
+    }
     async findUserStatusById(id: string) {
       return users.get(id)?.status ?? null;
     }
@@ -201,6 +210,11 @@ export function createInMemoryTestDeps(overrides?: {
         role: input.role,
         status: 'ACTIVE',
         avatarUrl: null,
+        country: null,
+        age: null,
+        educationStatus: null,
+        gender: null,
+        quote: null,
         bio: null,
         preferences: {},
         totalXp: 0,
@@ -214,9 +228,29 @@ export function createInMemoryTestDeps(overrides?: {
     async updateLastLogin() {}
     async updateProfile(
       userId: string,
-      input: { displayName?: string; bio?: string | null; avatarUrl?: string | null; preferences?: Record<string, unknown> },
+      input: {
+        username?: string;
+        displayName?: string;
+        country?: string | null;
+        age?: number | null;
+        educationStatus?: EducationStatus | null;
+        gender?: GenderOption | null;
+        quote?: string | null;
+        bio?: string | null;
+        avatarUrl?: string | null;
+        preferences?: Record<string, unknown>;
+      },
     ) {
       const u = users.get(userId)!;
+      if (input.username && input.username !== u.username) {
+        for (const other of users.values()) {
+          if (other.id !== userId && other.username === input.username) {
+            const err = new Error('Unique constraint failed on username') as Error & { code?: string };
+            err.code = 'P2002';
+            throw err;
+          }
+        }
+      }
       const next = { ...u, ...input, preferences: input.preferences ?? u.preferences };
       users.set(userId, next);
       return next;
