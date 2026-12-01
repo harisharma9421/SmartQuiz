@@ -7,6 +7,7 @@ export function createRedisClient(url: string = env.REDIS_URL, forBullMq = false
   const client = new Redis(url, {
     lazyConnect: true,
     enableReadyCheck: true,
+    connectTimeout: forBullMq ? 10000 : 1500,
     maxRetriesPerRequest: forBullMq ? null : 2,
     retryStrategy: forBullMq
       ? (times) => Math.max(Math.min(Math.exp(times), 20000), 1000)

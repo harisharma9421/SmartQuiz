@@ -26,7 +26,7 @@
   - `BLK-001`: **Redis not installed or running** (`localhost:6379` unreachable). Live Socket.IO room coordinator operates in single-node fallback until Redis is provisioned.
   - `BLK-002`: **Docker not installed** (blocks containerized Redis/deploy packaging).
   - `BLK-003`: **GitHub CLI (`gh`) / remote repository not configured**.
-  - `BLK-004`: **PostgreSQL 18.3 credentials / `quizpulse` DB** needed to execute `prisma migrate dev` and `prisma db seed`.
+  - `QP-007 (PostgreSQL)`: Resolved locally — `quizpulse` PostgreSQL database created, Prisma initial migration `20261201100744_init` applied, `prisma:seed` verified, and `/api/v1/quizzes`, `/api/v1/auth/login`, `/api/v1/auth/me` verified against PostgreSQL.
 
 ---
 
