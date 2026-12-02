@@ -93,12 +93,29 @@ export function createApp(deps: AppDependencies): Express {
   app.use(cookieParser());
 
   if (env.NODE_ENV !== 'test') {
-    app.use(
-      pinoHttp({
-        logger,
-        genReqId: (req) => req.requestId,
-      }),
-    );
+    app.use((req, res, next) => {
+      const start = Date.now();
+      res.on('finish', () => {
+        const ms = Date.now() - start;
+        const url = req.originalUrl || req.url;
+        let label = 'OK';
+        if (res.statusCode >= 400) {
+          label = 'Request failed';
+        } else if (url.includes('/auth/login')) {
+          label = 'Logged in successfully';
+        } else if (url.includes('/auth/logout')) {
+          label = 'Logged out';
+        } else if (url.includes('/auth/register')) {
+          label = 'Registered successfully';
+        } else if (url.includes('/auth/forgot-password')) {
+          label = 'Password reset requested';
+        } else if (url.includes('/auth/reset-password')) {
+          label = 'Password reset successfully';
+        }
+        console.log(`[${new Date().toLocaleTimeString()}] ${req.method} ${url} -> ${label} (${res.statusCode}, ${ms}ms)`);
+      });
+      next();
+    });
   }
 
   const authRateLimiter: RequestHandler | undefined = deps.disableRateLimit

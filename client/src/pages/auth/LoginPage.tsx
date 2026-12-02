@@ -16,6 +16,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const setSession = useAuthStore((s) => s.setSession);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [successMessage, setSuccessMessage] = useState<string | null>(null);
 
   const {
     register,
@@ -27,19 +28,21 @@ export function LoginPage() {
 
   async function onSubmit(values: LoginInput) {
     setServerError(null);
+    setSuccessMessage(null);
     try {
       const data = await apiFetch<AuthTokenResponseDto>('/auth/login', {
         method: 'POST',
         body: JSON.stringify(values),
       });
       setSession(data.accessToken, data.user);
+      setSuccessMessage('Logged in successfully! Redirecting...');
       const target =
         data.user.role === 'ADMIN'
           ? '/admin'
           : data.user.role === 'INSTRUCTOR'
             ? '/instructor'
             : '/dashboard';
-      navigate(target, { replace: true });
+      setTimeout(() => navigate(target, { replace: true }), 450);
     } catch (err) {
       setServerError(
         err instanceof ApiClientError ? err.message : 'Unable to sign in right now. Please try again.',
@@ -65,6 +68,7 @@ export function LoginPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            {successMessage && <Alert variant="success">{successMessage}</Alert>}
             {serverError && <Alert variant="error">{serverError}</Alert>}
 
             <div>

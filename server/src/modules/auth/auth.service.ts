@@ -9,6 +9,7 @@ import {
   type RegisterInput,
 } from '../../shared/index.js';
 import { env } from '../../config/env.js';
+import { sendPasswordResetEmail } from '../../lib/mailer.js';
 import { Errors } from '../../lib/errors.js';
 import { UsernameRecommendationEngine } from '../users/username-engine.js';
 import { toAuthUserDto, type AuthRepository, type UserRecord } from './auth.repository.js';
@@ -226,6 +227,8 @@ export class AuthService {
       tokenHash: hashToken(rawToken),
       expiresAt: new Date(Date.now() + 30 * 60 * 1000),
     });
+
+    await sendPasswordResetEmail(user.email, rawToken);
 
     return env.NODE_ENV === 'test' ? { debugToken: rawToken } : {};
   }
