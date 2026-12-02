@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>QuizPulse — Selenium Testcase Dashboard</title>
+  <style>
+    :root {
+      --bg: #0b1120; --card: #151f32; --border: #26354f;
+      --text: #f8fafc; --muted: #94a3b8; --accent: #6366f1;
+      --pass: #10b981; --fail: #ef4444;
+    }
+    * { box-sizing: border-box; scrollbar-width: thin; scrollbar-color: rgba(148,163,184,0.25) transparent; }
+    body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: var(--bg); color: var(--text); padding: 32px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    .header { display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 24px; flex-wrap: wrap; gap: 12px; }
+    .title { font-size: 26px; font-weight: 700; margin: 0; }
+    .subtitle { color: var(--muted); font-size: 13px; margin-top: 4px; }
+    .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 16px; margin-bottom: 24px; }
+    .kpi { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 18px; }
+    .kpi-label { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.06em; }
+    .kpi-val { font-size: 28px; font-weight: 700; margin-top: 6px; }
+    .controls { display: flex; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+    .btn { background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; cursor: pointer; font-size: 13px; }
+    .btn.active { background: var(--accent); border-color: var(--accent); }
+    .search { margin-left: auto; background: var(--card); color: var(--text); border: 1px solid var(--border); padding: 8px 14px; border-radius: 999px; font-size: 13px; min-width: 240px; }
+    .table-wrap { background: var(--card); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 13px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: 0.05em; background: rgba(255,255,255,0.02); }
+    .mono { font-family: ui-monospace, monospace; font-size: 13px; }
+    .chip { background: rgba(99,102,241,0.16); color: #a5b4fc; padding: 3px 10px; border-radius: 999px; font-size: 12px; }
+    .badge { padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; }
+    .badge-pass { background: rgba(16,185,129,0.18); color: #34d399; }
+    .badge-fail { background: rgba(239,68,68,0.18); color: #f87171; }
+    .err { color: #fca5a5; font-size: 12px; margin-top: 6px; font-family: ui-monospace, monospace; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <h1 class="title">QuizPulse — Selenium Testcase Dashboard</h1>
+        <div class="subtitle">Executed on 2026-12-02 14:26:09 · Chrome (Headless) · Target: http://localhost:5173</div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="kpi-label">Total Test Cases</div><div class="kpi-val">20</div></div>
+      <div class="kpi"><div class="kpi-label">Passed</div><div class="kpi-val" style="color:var(--pass)">20</div></div>
+      <div class="kpi"><div class="kpi-label">Failed</div><div class="kpi-val" style="color:var(--fail)">0</div></div>
+      <div class="kpi"><div class="kpi-label">Pass Rate</div><div class="kpi-val">100.0%</div></div>
+      <div class="kpi"><div class="kpi-label">Total Duration</div><div class="kpi-val">10.93s</div></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn active" onclick="filterStatus('ALL', this)">All (20)</button>
+      <button class="btn" onclick="filterStatus('PASSED', this)">Passed (20)</button>
+      <button class="btn" onclick="filterStatus('FAILED', this)">Failed (0)</button>
+      <input class="search" type="text" placeholder="Search test cases..." oninput="filterSearch(this.value)" />
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>ID</th><th>Module</th><th>Test Case</th><th>Duration</th><th>Status</th></tr>
+        </thead>
+        <tbody>
+          
+        <tr class="row-item" data-status="PASSED" data-module="Public">
+          <td class="mono">TC-PUB-01</td>
+          <td><span class="chip">Public</span></td>
+          <td>Landing page loads with hero heading</td>
+          <td class="mono">1013.4 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="UI & Styling">
+          <td class="mono">TC-UI-01</td>
+          <td><span class="chip">UI & Styling</span></td>
+          <td>Category pill strip hides scrollbar while remaining scrollable</td>
+          <td class="mono">516.7 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Public">
+          <td class="mono">TC-PUB-02</td>
+          <td><span class="chip">Public</span></td>
+          <td>Category filter pills are interactive</td>
+          <td class="mono">521.1 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="UI & Styling">
+          <td class="mono">TC-UI-02</td>
+          <td><span class="chip">UI & Styling</span></td>
+          <td>Light/Dark theme toggle updates document theme</td>
+          <td class="mono">591.1 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Public">
+          <td class="mono">TC-PUB-03</td>
+          <td><span class="chip">Public</span></td>
+          <td>Explore catalog page renders</td>
+          <td class="mono">281.6 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Public">
+          <td class="mono">TC-PUB-04</td>
+          <td><span class="chip">Public</span></td>
+          <td>Leaderboards page renders</td>
+          <td class="mono">283.9 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Live Arena">
+          <td class="mono">TC-LIVE-01</td>
+          <td><span class="chip">Live Arena</span></td>
+          <td>Join Room page renders PIN input</td>
+          <td class="mono">248.5 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Authentication">
+          <td class="mono">TC-AUTH-01</td>
+          <td><span class="chip">Authentication</span></td>
+          <td>Student registration & redirect to /student</td>
+          <td class="mono">1860.1 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Student & Account">
+          <td class="mono">TC-STU-01</td>
+          <td><span class="chip">Student & Account</span></td>
+          <td>Student Dashboard loads</td>
+          <td class="mono">335.9 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Student & Account">
+          <td class="mono">TC-STU-02</td>
+          <td><span class="chip">Student & Account</span></td>
+          <td>Student Attempts History loads</td>
+          <td class="mono">320.9 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Student & Account">
+          <td class="mono">TC-STU-03</td>
+          <td><span class="chip">Student & Account</span></td>
+          <td>Student Achievements page loads</td>
+          <td class="mono">302.6 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Student & Account">
+          <td class="mono">TC-STU-04</td>
+          <td><span class="chip">Student & Account</span></td>
+          <td>Student Analytics page loads</td>
+          <td class="mono">286.9 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Student & Account">
+          <td class="mono">TC-ACC-01</td>
+          <td><span class="chip">Student & Account</span></td>
+          <td>Account Profile page loads</td>
+          <td class="mono">336.0 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Student & Account">
+          <td class="mono">TC-ACC-02</td>
+          <td><span class="chip">Student & Account</span></td>
+          <td>Account Notifications page loads</td>
+          <td class="mono">731.8 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Authentication">
+          <td class="mono">TC-AUTH-02</td>
+          <td><span class="chip">Authentication</span></td>
+          <td>Instructor registration & redirect to /instructor</td>
+          <td class="mono">1866.6 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Instructor">
+          <td class="mono">TC-INS-01</td>
+          <td><span class="chip">Instructor</span></td>
+          <td>Instructor Dashboard loads</td>
+          <td class="mono">307.8 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Instructor">
+          <td class="mono">TC-INS-02</td>
+          <td><span class="chip">Instructor</span></td>
+          <td>Instructor Quizzes list loads</td>
+          <td class="mono">286.2 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Instructor">
+          <td class="mono">TC-INS-03</td>
+          <td><span class="chip">Instructor</span></td>
+          <td>Instructor Quiz Builder loads</td>
+          <td class="mono">279.7 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Instructor">
+          <td class="mono">TC-INS-04</td>
+          <td><span class="chip">Instructor</span></td>
+          <td>Instructor Question Bank loads</td>
+          <td class="mono">268.5 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+
+        <tr class="row-item" data-status="PASSED" data-module="Authentication">
+          <td class="mono">TC-AUTH-03</td>
+          <td><span class="chip">Authentication</span></td>
+          <td>Forgot Password page renders email input</td>
+          <td class="mono">285.7 ms</td>
+          <td><span class="badge badge-pass">PASSED</span></td>
+        </tr>
+        
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <script>
+    let currentStatus = 'ALL';
+    let currentQuery = '';
+    function applyFilters() {
+      document.querySelectorAll('.row-item').forEach(row => {
+        const s = row.dataset.status;
+        const txt = row.innerText.toLowerCase();
+        const matchStatus = currentStatus === 'ALL' || s === currentStatus;
+        const matchQuery = !currentQuery || txt.includes(currentQuery);
+        row.style.display = (matchStatus && matchQuery) ? '' : 'none';
+      });
+    }
+    function filterStatus(status, btn) {
+      currentStatus = status;
+      document.querySelectorAll('.btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      applyFilters();
+    }
+    function filterSearch(q) {
+      currentQuery = q.toLowerCase().trim();
+      applyFilters();
+    }
+  </script>
+</body>
+</html>

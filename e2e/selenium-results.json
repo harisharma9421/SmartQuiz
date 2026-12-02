@@ -1,0 +1,174 @@
+{
+  "timestamp": "2026-12-02 14:26:09",
+  "browser": "Chrome (Headless)",
+  "base_url": "http://localhost:5173",
+  "summary": {
+    "total": 20,
+    "passed": 20,
+    "failed": 0,
+    "pass_rate": 100.0,
+    "duration_ms": 10925.0
+  },
+  "results": [
+    {
+      "id": "TC-PUB-01",
+      "module": "Public",
+      "title": "Landing page loads with hero heading",
+      "status": "PASSED",
+      "duration_ms": 1013.4,
+      "error": ""
+    },
+    {
+      "id": "TC-UI-01",
+      "module": "UI & Styling",
+      "title": "Category pill strip hides scrollbar while remaining scrollable",
+      "status": "PASSED",
+      "duration_ms": 516.7,
+      "error": ""
+    },
+    {
+      "id": "TC-PUB-02",
+      "module": "Public",
+      "title": "Category filter pills are interactive",
+      "status": "PASSED",
+      "duration_ms": 521.1,
+      "error": ""
+    },
+    {
+      "id": "TC-UI-02",
+      "module": "UI & Styling",
+      "title": "Light/Dark theme toggle updates document theme",
+      "status": "PASSED",
+      "duration_ms": 591.1,
+      "error": ""
+    },
+    {
+      "id": "TC-PUB-03",
+      "module": "Public",
+      "title": "Explore catalog page renders",
+      "status": "PASSED",
+      "duration_ms": 281.6,
+      "error": ""
+    },
+    {
+      "id": "TC-PUB-04",
+      "module": "Public",
+      "title": "Leaderboards page renders",
+      "status": "PASSED",
+      "duration_ms": 283.9,
+      "error": ""
+    },
+    {
+      "id": "TC-LIVE-01",
+      "module": "Live Arena",
+      "title": "Join Room page renders PIN input",
+      "status": "PASSED",
+      "duration_ms": 248.5,
+      "error": ""
+    },
+    {
+      "id": "TC-AUTH-01",
+      "module": "Authentication",
+      "title": "Student registration & redirect to /student",
+      "status": "PASSED",
+      "duration_ms": 1860.1,
+      "error": ""
+    },
+    {
+      "id": "TC-STU-01",
+      "module": "Student & Account",
+      "title": "Student Dashboard loads",
+      "status": "PASSED",
+      "duration_ms": 335.9,
+      "error": ""
+    },
+    {
+      "id": "TC-STU-02",
+      "module": "Student & Account",
+      "title": "Student Attempts History loads",
+      "status": "PASSED",
+      "duration_ms": 320.9,
+      "error": ""
+    },
+    {
+      "id": "TC-STU-03",
+      "module": "Student & Account",
+      "title": "Student Achievements page loads",
+      "status": "PASSED",
+      "duration_ms": 302.6,
+      "error": ""
+    },
+    {
+      "id": "TC-STU-04",
+      "module": "Student & Account",
+      "title": "Student Analytics page loads",
+      "status": "PASSED",
+      "duration_ms": 286.9,
+      "error": ""
+    },
+    {
+      "id": "TC-ACC-01",
+      "module": "Student & Account",
+      "title": "Account Profile page loads",
+      "status": "PASSED",
+      "duration_ms": 336.0,
+      "error": ""
+    },
+    {
+      "id": "TC-ACC-02",
+      "module": "Student & Account",
+      "title": "Account Notifications page loads",
+      "status": "PASSED",
+      "duration_ms": 731.8,
+      "error": ""
+    },
+    {
+      "id": "TC-AUTH-02",
+      "module": "Authentication",
+      "title": "Instructor registration & redirect to /instructor",
+      "status": "PASSED",
+      "duration_ms": 1866.6,
+      "error": ""
+    },
+    {
+      "id": "TC-INS-01",
+      "module": "Instructor",
+      "title": "Instructor Dashboard loads",
+      "status": "PASSED",
+      "duration_ms": 307.8,
+      "error": ""
+    },
+    {
+      "id": "TC-INS-02",
+      "module": "Instructor",
+      "title": "Instructor Quizzes list loads",
+      "status": "PASSED",
+      "duration_ms": 286.2,
+      "error": ""
+    },
+    {
+      "id": "TC-INS-03",
+      "module": "Instructor",
+      "title": "Instructor Quiz Builder loads",
+      "status": "PASSED",
+      "duration_ms": 279.7,
+      "error": ""
+    },
+    {
+      "id": "TC-INS-04",
+      "module": "Instructor",
+      "title": "Instructor Question Bank loads",
+      "status": "PASSED",
+      "duration_ms": 268.5,
+      "error": ""
+    },
+    {
+      "id": "TC-AUTH-03",
+      "module": "Authentication",
+      "title": "Forgot Password page renders email input",
+      "status": "PASSED",
+      "duration_ms": 285.7,
+      "error": ""
+    }
+  ]
+}

@@ -28,6 +28,10 @@ const envSchema = z.object({
   CLOUDINARY_CLOUD_NAME: z.string().trim().min(1).optional(),
   CLOUDINARY_API_KEY: z.string().trim().min(1).optional(),
   CLOUDINARY_API_SECRET: z.string().trim().min(1).optional(),
+  EMAIL_USER: z.string().trim().min(1).optional(),
+  EMAIL_PASS: z.string().trim().min(1).optional(),
+  SMTP_HOST: z.string().trim().min(1).default('smtp.gmail.com'),
+  SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

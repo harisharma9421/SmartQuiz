@@ -1,6 +1,7 @@
 import type { Request, Response } from 'express';
 import { env } from '../../config/env.js';
 import { asyncHandler, sendSuccess } from '../../lib/http.js';
+import { sendPasswordResetEmail } from '../../lib/mailer.js';
 import { Errors } from '../../lib/errors.js';
 import type { AuthService, RequestMeta } from './auth.service.js';
 
@@ -71,6 +72,9 @@ export function createAuthController(authService: AuthService) {
 
     forgotPassword: asyncHandler(async (req, res) => {
       const result = await authService.requestPasswordReset(req.body.email);
+      if (result.debugToken) {
+        await sendPasswordResetEmail(req.body.email, result.debugToken);
+      }
       return sendSuccess(res, {
         message: 'If an account matches that email, password reset instructions have been issued.',
         ...(result.debugToken ? { debugToken: result.debugToken } : {}),

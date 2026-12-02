@@ -1,4 +1,4 @@
-import { Navigate, Outlet } from 'react-router-dom';
+import { Navigate, Outlet, useLocation } from 'react-router-dom';
 import type { Role } from '@quizpulse/shared';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -8,9 +8,14 @@ interface ProtectedRouteProps {
 
 export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
   const { user, accessToken } = useAuthStore();
+  const location = useLocation();
 
   if (!user || !accessToken) {
     return <Navigate to="/login" replace />;
+  }
+
+  if (!user.email?.trim() && location.pathname !== '/profile') {
+    return <Navigate to="/profile?requireEmail=1" replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {

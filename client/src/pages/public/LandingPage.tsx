@@ -28,6 +28,7 @@ import { QuizCard } from '@/components/quiz/QuizCard';
 import { Alert } from '@/components/ui/Alert';
 import { CardGridSkeleton, EmptyState, ErrorState } from '@/components/ui/StateBoundary';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
+import { TypewriterText } from '@/components/ui/TypewriterText';
 import { ApiClientError, apiFetch } from '@/lib/api';
 import { useAuthStore } from '@/store/auth.store';
 
@@ -46,6 +47,13 @@ interface ActiveLiveSession {
 }
 
 type RolePerspective = 'student' | 'instructor' | 'arena';
+
+const HERO_TYPING_PHRASES = [
+  'Live 6-Digit PIN Arenas',
+  'Timed Self-Paced Mastery',
+  'Cheat-Proof Server Scoring',
+  'Real-Time XP & Leaderboards',
+] as const;
 
 const PERSPECTIVES: Record<
   RolePerspective,
@@ -211,14 +219,9 @@ export function LandingPage() {
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-on-primary shadow-sm">
               <Zap className="h-5 w-5" />
             </div>
-            <div className="flex items-baseline gap-2">
-              <span className="font-headline text-xl font-bold tracking-tight text-on-surface">
-                QuizPulse
-              </span>
-              <span className="hidden rounded-md bg-surface-container px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary sm:inline">
-                v1.0
-              </span>
-            </div>
+            <span className="font-headline text-xl font-bold tracking-tight text-on-surface">
+              QuizPulse
+            </span>
           </Link>
 
           <nav className="hidden items-center gap-7 lg:flex" aria-label="Primary navigation">
@@ -244,7 +247,7 @@ export function LandingPage() {
               href="#architecture"
               className="text-sm font-medium text-on-surface-variant transition-colors hover:text-primary"
             >
-              Platform Engine
+              Platform
             </a>
           </nav>
 
@@ -291,44 +294,50 @@ export function LandingPage() {
       </header>
 
       <main className="w-full flex-1">
-        {/* Asymmetric Editorial Hero + Interactive Live Stage */}
+        {/* Spacious Uncluttered Above-the-Fold Hero */}
         <section className="relative overflow-hidden border-b border-outline-variant/40">
           <div
             aria-hidden="true"
-            className="pointer-events-none absolute inset-0 opacity-[0.45] dark:opacity-[0.22]"
+            className="pointer-events-none absolute inset-0 opacity-[0.35] dark:opacity-[0.18]"
             style={{
               backgroundImage:
                 'radial-gradient(circle at 1px 1px, rgb(var(--qp-outline-variant)) 1px, transparent 0)',
-              backgroundSize: '26px 26px',
+              backgroundSize: '28px 28px',
             }}
           />
 
-          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-start gap-12 px-6 py-12 sm:py-16 lg:grid-cols-12 lg:gap-10 lg:px-10 lg:py-20">
-            {/* Left Editorial Narrative Column */}
-            <div className="space-y-7 lg:col-span-6 lg:pt-2">
-              <div className="inline-flex flex-wrap items-center gap-2 rounded-full border border-outline-variant/60 bg-surface-container-lowest/90 px-3.5 py-1.5 shadow-sm">
+          <div className="relative mx-auto grid max-w-7xl grid-cols-1 items-center gap-12 px-6 py-16 sm:py-20 lg:grid-cols-12 lg:gap-14 lg:px-10 lg:py-24">
+            {/* Left Column: Focused Narrative + Typing Animation */}
+            <div className="space-y-8 lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-outline-variant/60 bg-surface-container-lowest/90 px-3.5 py-1.5 shadow-sm">
                 <span className="h-2 w-2 rounded-full bg-secondary" />
                 <span className="font-mono text-[11px] font-semibold uppercase tracking-wider text-on-surface-variant">
-                  Real-Time Assessment Engine
-                </span>
-                <span className="text-outline-variant">/</span>
-                <span className="font-mono text-[11px] font-semibold text-primary">
-                  PostgreSQL + Socket.IO
+                  Competitive Learning &amp; Live Arenas
                 </span>
               </div>
 
               <div className="space-y-4">
-                <h1 className="font-headline text-4xl font-bold leading-[1.06] text-on-surface sm:text-5xl xl:text-[3.5rem]">
+                <h1 className="font-headline text-4xl font-bold leading-[1.08] text-on-surface sm:text-5xl xl:text-[3.4rem]">
                   Master Any Topic Through{' '}
                   <span className="text-primary">Interactive &amp; Live Quizzes</span>
                 </h1>
-                <p className="max-w-xl text-base leading-relaxed text-on-surface-variant sm:text-lg">
-                  Built like precision systems software: server-authoritative timers, cheat-proof
-                  answer evaluation, synchronized classroom PIN arenas, and a verifiable XP ledger.
+
+                {/* Smooth Professional Typewriter Line */}
+                <div className="flex min-h-[2rem] flex-wrap items-center gap-2 font-headline text-lg font-semibold text-on-surface-variant sm:text-xl">
+                  <span>Built for</span>
+                  <TypewriterText
+                    phrases={HERO_TYPING_PHRASES}
+                    className="font-semibold text-secondary"
+                  />
+                </div>
+
+                <p className="max-w-lg text-base leading-relaxed text-on-surface-variant">
+                  Server-timed practice, real-time classroom PIN battles, and transparent XP
+                  analytics—all in one workspace.
                 </p>
               </div>
 
-              <div className="flex flex-wrap items-center gap-3.5">
+              <div className="flex flex-wrap items-center gap-4 pt-1">
                 <Link
                   to={user ? dashboardPath : '/register'}
                   className="inline-flex items-center gap-2 rounded-xl bg-primary px-6 py-3.5 font-headline text-sm font-bold text-on-primary shadow-md shadow-primary/15 transition-all hover:bg-primary-container"
@@ -344,59 +353,16 @@ export function LandingPage() {
                   <span>Browse Quizzes</span>
                 </Link>
               </div>
-
-              {/* Interactive Role Perspective Switcher */}
-              <div className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest/95 p-5 shadow-sm backdrop-blur">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-3">
-                  <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Platform roles">
-                    {(['student', 'instructor', 'arena'] as const).map((key) => (
-                      <button
-                        key={key}
-                        type="button"
-                        role="tab"
-                        aria-selected={perspective === key}
-                        onClick={() => setPerspective(key)}
-                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
-                          perspective === key
-                            ? 'bg-primary-fixed text-on-primary-fixed'
-                            : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
-                        }`}
-                      >
-                        {PERSPECTIVES[key].label}
-                      </button>
-                    ))}
-                  </div>
-                  <span className="font-mono text-[11px] font-medium text-secondary">
-                    {activePerspective.eyebrow}
-                  </span>
-                </div>
-
-                <p className="mt-3 text-sm leading-relaxed text-on-surface-variant">
-                  {activePerspective.summary}
-                </p>
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {activePerspective.highlights.map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-start gap-2 rounded-xl bg-surface-container-low px-3 py-2 text-xs font-medium text-on-surface"
-                    >
-                      <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-secondary" />
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
             </div>
 
-            {/* Right Interactive Console Column */}
-            <div className="space-y-5 lg:col-span-6">
-              {/* Segmented 6-Digit PIN Quick-Join Card */}
+            {/* Right Column: Single Clean Hero PIN Entry Card */}
+            <div className="lg:col-span-6 lg:pl-4">
               <form
                 onSubmit={handlePinSubmit}
-                className="relative overflow-hidden rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-6 shadow-xl shadow-primary/5 sm:p-7"
+                className="relative mx-auto max-w-lg overflow-hidden rounded-2xl border border-outline-variant/70 bg-surface-container-lowest p-7 shadow-xl shadow-primary/5 sm:p-8"
               >
-                <div className="mb-5 flex items-center justify-between border-b border-outline-variant/40 pb-4">
-                  <div className="flex items-center gap-2.5">
+                <div className="mb-6 flex items-center justify-between border-b border-outline-variant/40 pb-4">
+                  <div className="flex items-center gap-3">
                     <span className="relative flex h-2.5 w-2.5">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-secondary-container opacity-75" />
                       <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-secondary" />
@@ -406,7 +372,7 @@ export function LandingPage() {
                         Join Live Game Room
                       </span>
                       <span className="block text-xs text-on-surface-variant">
-                        Enter a 6-digit instructor room PIN
+                        Enter a 6-digit instructor PIN
                       </span>
                     </div>
                   </div>
@@ -417,12 +383,12 @@ export function LandingPage() {
                 </div>
 
                 <div
-                  className="mb-5 flex w-full items-center justify-center gap-2 sm:gap-2.5"
+                  className="mb-6 flex w-full items-center justify-center gap-2 sm:gap-3"
                   role="group"
                   aria-label="Room PIN Code"
                 >
                   {pinDigits.map((digit, idx) => (
-                    <div key={idx} className="flex items-center gap-2 sm:gap-2.5">
+                    <div key={idx} className="flex items-center gap-2 sm:gap-3">
                       {idx === 3 && (
                         <span className="select-none font-mono text-xl font-bold text-outline-variant">
                           -
@@ -465,90 +431,19 @@ export function LandingPage() {
                   )}
                 </button>
 
-                <p className="mt-3 flex items-center justify-center gap-1.5 text-xs text-on-surface-variant">
+                <p className="mt-4 flex items-center justify-center gap-1.5 text-xs text-on-surface-variant">
                   <ShieldCheck className="h-3.5 w-3.5 text-secondary" />
                   No account required for guest players · Reconnect-safe room state
                 </p>
               </form>
-
-              {/* Interactive Micro-Challenge Preview */}
-              <div className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest/95 p-5 shadow-sm">
-                <div className="mb-3 flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <span className="rounded-md bg-primary-fixed px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-wider text-on-primary-fixed">
-                      Interactive Preview
-                    </span>
-                    <span className="text-xs font-medium text-on-surface-variant">
-                      Distributed Systems · 100 pts
-                    </span>
-                  </div>
-                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-tertiary">
-                    <Clock className="h-3.5 w-3.5" /> 00:24
-                  </span>
-                </div>
-
-                <p className="font-headline text-sm font-bold text-on-surface">
-                  In Raft consensus, what state does a follower enter when its election timer expires?
-                </p>
-
-                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                  {DEMO_OPTIONS.map((opt) => {
-                    const isSelected = demoChoice === opt.id;
-                    const revealed = demoChoice !== null;
-                    return (
-                      <button
-                        key={opt.id}
-                        type="button"
-                        onClick={() => setDemoChoice(opt.id)}
-                        className={`flex items-center justify-between rounded-xl border px-3 py-2 text-left text-xs font-semibold transition ${
-                          revealed && opt.correct
-                            ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
-                            : revealed && isSelected && !opt.correct
-                              ? 'border-error bg-error-container text-on-error-container'
-                              : 'border-outline-variant/60 bg-surface-container-low text-on-surface hover:border-primary/60 hover:bg-surface-container'
-                        }`}
-                      >
-                        <span className="flex items-center gap-2 truncate">
-                          <span className="font-mono text-[11px] text-primary">{opt.shape}</span>
-                          <span className="truncate">{opt.label}</span>
-                        </span>
-                        {revealed && (opt.correct || isSelected) && (
-                          <span className="ml-2 shrink-0 font-mono text-[10px] font-bold">
-                            {opt.pts}
-                          </span>
-                        )}
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-3 flex items-center justify-between text-[11px] text-on-surface-variant">
-                  <span>
-                    {demoChoice === 'candidate'
-                      ? 'Correct — Candidate increments its term and requests quorum votes.'
-                      : demoChoice !== null
-                        ? 'Not quite — followers transition to Candidate to start a new election.'
-                        : 'Click an option to preview QuizPulse live scoring feedback.'}
-                  </span>
-                  {demoChoice !== null && (
-                    <button
-                      type="button"
-                      onClick={() => setDemoChoice(null)}
-                      className="ml-2 shrink-0 font-semibold text-primary hover:underline"
-                    >
-                      Reset
-                    </button>
-                  )}
-                </div>
-              </div>
             </div>
           </div>
         </section>
 
-        {/* Live Rooms & Architecture Ticker */}
+        {/* Live Rooms Ticker */}
         <div className="w-full border-b border-outline-variant/40 bg-surface-container-low py-3">
           <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-6 text-xs font-medium text-on-surface lg:px-10">
-            <div className="flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap">
+            <div className="qp-scroll-hidden flex min-w-0 items-center gap-3 overflow-x-auto whitespace-nowrap">
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full bg-error-container px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-on-error-container">
                 <span className="h-1.5 w-1.5 animate-ping rounded-full bg-error" />
                 Live Arenas
@@ -583,8 +478,134 @@ export function LandingPage() {
           </div>
         </div>
 
+        {/* Dedicated Spacious Interactive Experience & Role Showcase */}
+        <section className="mx-auto w-full max-w-7xl px-6 py-16 lg:px-10">
+          <div className="grid grid-cols-1 items-stretch gap-8 lg:grid-cols-12">
+            {/* Role Perspective Switcher */}
+            <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-sm lg:col-span-6 sm:p-7">
+              <div>
+                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-outline-variant/40 pb-4">
+                  <div className="flex flex-wrap gap-1.5" role="tablist" aria-label="Platform roles">
+                    {(['student', 'instructor', 'arena'] as const).map((key) => (
+                      <button
+                        key={key}
+                        type="button"
+                        role="tab"
+                        aria-selected={perspective === key}
+                        onClick={() => setPerspective(key)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                          perspective === key
+                            ? 'bg-primary-fixed text-on-primary-fixed'
+                            : 'text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface'
+                        }`}
+                      >
+                        {PERSPECTIVES[key].label}
+                      </button>
+                    ))}
+                  </div>
+                  <span className="font-mono text-[11px] font-medium text-secondary">
+                    {activePerspective.eyebrow}
+                  </span>
+                </div>
+
+                <h2 className="mt-5 font-headline text-2xl font-bold text-on-surface">
+                  One workspace, tailored to every role
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                  {activePerspective.summary}
+                </p>
+              </div>
+
+              <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+                {activePerspective.highlights.map((item) => (
+                  <div
+                    key={item}
+                    className="flex items-start gap-2 rounded-xl bg-surface-container-low px-3.5 py-3 text-xs font-medium text-on-surface"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-secondary" />
+                    <span>{item}</span>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Live Sample Question Card */}
+            <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-6 shadow-sm lg:col-span-6 sm:p-7">
+              <div>
+                <div className="mb-4 flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="rounded-md bg-primary-fixed px-2.5 py-1 font-mono text-[10px] font-bold uppercase tracking-wider text-on-primary-fixed">
+                      Try Interactive Question
+                    </span>
+                    <span className="text-xs font-medium text-on-surface-variant">
+                      Distributed Systems · 100 pts
+                    </span>
+                  </div>
+                  <span className="inline-flex items-center gap-1 font-mono text-xs font-semibold text-tertiary">
+                    <Clock className="h-3.5 w-3.5" /> 00:24
+                  </span>
+                </div>
+
+                <p className="font-headline text-base font-bold text-on-surface">
+                  In Raft consensus, what state does a follower enter when its election timer expires?
+                </p>
+
+                <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                  {DEMO_OPTIONS.map((opt) => {
+                    const isSelected = demoChoice === opt.id;
+                    const revealed = demoChoice !== null;
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setDemoChoice(opt.id)}
+                        className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 text-left text-xs font-semibold transition ${
+                          revealed && opt.correct
+                            ? 'border-emerald-500 bg-emerald-50 text-emerald-900 dark:bg-emerald-950/60 dark:text-emerald-100'
+                            : revealed && isSelected && !opt.correct
+                              ? 'border-error bg-error-container text-on-error-container'
+                              : 'border-outline-variant/60 bg-surface-container-low text-on-surface hover:border-primary/60 hover:bg-surface-container'
+                        }`}
+                      >
+                        <span className="flex items-center gap-2 truncate">
+                          <span className="font-mono text-[11px] text-primary">{opt.shape}</span>
+                          <span className="truncate">{opt.label}</span>
+                        </span>
+                        {revealed && (opt.correct || isSelected) && (
+                          <span className="ml-2 shrink-0 font-mono text-[10px] font-bold">
+                            {opt.pts}
+                          </span>
+                        )}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div className="mt-4 flex items-center justify-between border-t border-outline-variant/40 pt-3 text-xs text-on-surface-variant">
+                <span>
+                  {demoChoice === 'candidate'
+                    ? 'Correct — Candidate increments its term and requests quorum votes.'
+                    : demoChoice !== null
+                      ? 'Not quite — followers transition to Candidate to start a new election.'
+                      : 'Click an option to preview QuizPulse live scoring feedback.'}
+                </span>
+                {demoChoice !== null && (
+                  <button
+                    type="button"
+                    onClick={() => setDemoChoice(null)}
+                    className="ml-3 shrink-0 font-semibold text-primary hover:underline"
+                  >
+                    Reset
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* Featured Quiz Arena Catalog */}
-        <section id="trending-quizzes" className="mx-auto w-full max-w-7xl px-6 py-16 lg:px-10 lg:py-20">
+        <section id="trending-quizzes" className="mx-auto w-full max-w-7xl px-6 pb-20 pt-4 lg:px-10">
           <div className="mb-10 flex flex-col justify-between gap-6 md:flex-row md:items-end">
             <div>
               <div className="mb-2 flex items-center gap-2 font-mono text-xs font-bold uppercase tracking-widest text-secondary">
@@ -596,7 +617,7 @@ export function LandingPage() {
               </h2>
             </div>
 
-            <div className="flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0">
+            <div className="qp-scroll-hidden flex items-center gap-1.5 overflow-x-auto pb-2 md:pb-0">
               <button
                 type="button"
                 onClick={() => setSelectedCategory('')}
@@ -684,22 +705,19 @@ export function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              {/* Wide Bento Tile 1 */}
               <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm md:col-span-2">
-                <div className="flex items-start justify-between gap-4">
-                  <div>
-                    <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-primary-fixed px-2.5 py-1 text-xs font-bold text-on-primary-fixed">
-                      <Lock className="h-3.5 w-3.5" />
-                      Zero Answer Leakage
-                    </div>
-                    <h3 className="font-headline text-xl font-bold text-on-surface">
-                      Server-Authoritative Quiz Lifecycle
-                    </h3>
-                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-on-surface-variant">
-                      Option truth values and explanations stay strictly in PostgreSQL until attempt
-                      finalization or live question reveal—preventing inspect-element or network cheating.
-                    </p>
+                <div>
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-primary-fixed px-2.5 py-1 text-xs font-bold text-on-primary-fixed">
+                    <Lock className="h-3.5 w-3.5" />
+                    Zero Answer Leakage
                   </div>
+                  <h3 className="font-headline text-xl font-bold text-on-surface">
+                    Server-Authoritative Quiz Lifecycle
+                  </h3>
+                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-on-surface-variant">
+                    Option truth values and explanations stay strictly in PostgreSQL until attempt
+                    finalization or live question reveal—preventing inspect-element or network cheating.
+                  </p>
                 </div>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -720,7 +738,6 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {/* Bento Tile 2 */}
               <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm">
                 <div>
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-secondary-fixed text-on-secondary-fixed">
@@ -739,7 +756,6 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {/* Bento Tile 3 */}
               <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm">
                 <div>
                   <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-tertiary-fixed text-on-tertiary-fixed">
@@ -758,18 +774,15 @@ export function LandingPage() {
                 </div>
               </div>
 
-              {/* Wide Bento Tile 4 */}
               <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm md:col-span-2">
-                <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-                  <div>
-                    <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-surface-container px-2.5 py-1 font-mono text-xs font-bold text-on-surface">
-                      <Terminal className="h-3.5 w-3.5 text-secondary" />
-                      Role-Isolated Workflows
-                    </div>
-                    <h3 className="font-headline text-xl font-bold text-on-surface">
-                      Unified Platform for Learners, Faculty &amp; Moderators
-                    </h3>
+                <div>
+                  <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-surface-container px-2.5 py-1 font-mono text-xs font-bold text-on-surface">
+                    <Terminal className="h-3.5 w-3.5 text-secondary" />
+                    Role-Isolated Workflows
                   </div>
+                  <h3 className="font-headline text-xl font-bold text-on-surface">
+                    Unified Platform for Learners, Faculty &amp; Moderators
+                  </h3>
                 </div>
 
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">

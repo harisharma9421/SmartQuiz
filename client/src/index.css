@@ -153,3 +153,63 @@ h4 {
 .font-mono {
   font-variant-numeric: tabular-nums;
 }
+
+@keyframes qp-caret-blink {
+  0%,
+  45% {
+    opacity: 1;
+  }
+  50%,
+  95% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 1;
+  }
+}
+
+.qp-caret {
+  animation: qp-caret-blink 1.05s infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .qp-caret {
+    animation: none;
+  }
+}
+
+/* Sleek, barely-visible custom scrollbars that stay functional */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(var(--qp-outline), 0.22) transparent;
+}
+
+*::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: rgba(var(--qp-outline), 0.2);
+  border-radius: 9999px;
+  transition: background 0.2s ease;
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background: rgba(var(--qp-primary), 0.55);
+}
+
+/* Hidden scrollbar for horizontal pill/nav strips while keeping scroll functional */
+.qp-scroll-hidden {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  scroll-behavior: smooth;
+}
+
+.qp-scroll-hidden::-webkit-scrollbar {
+  display: none;
+}

@@ -84,6 +84,7 @@ export function ProfilePage() {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
   const [displayName, setDisplayName] = useState(user?.displayName ?? '');
+  const [email, setEmail] = useState(user?.email ?? '');
   const [username, setUsername] = useState(user?.username ?? '');
   const [country, setCountry] = useState(user?.country ?? '');
   const [ageInput, setAgeInput] = useState(user?.age ? String(user.age) : '');
@@ -117,6 +118,7 @@ export function ProfilePage() {
   useEffect(() => {
     if (!user) return;
     setDisplayName(user.displayName ?? '');
+    setEmail(user.email ?? '');
     setUsername(user.username ?? '');
     setCountry(user.country ?? '');
     setAgeInput(user.age !== null && user.age !== undefined ? String(user.age) : '');
@@ -136,10 +138,16 @@ export function ProfilePage() {
         throw new Error('Age must be a whole number between 5 and 120.');
       }
 
+      const trimmedEmail = email.trim();
+      if (!trimmedEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+        throw new Error('A valid Email ID is required to use QuizPulse.');
+      }
+
       return apiFetch<AuthUserDto>('/users/me/profile', {
         method: 'PATCH',
         body: JSON.stringify({
           displayName: displayName.trim(),
+          email: trimmedEmail,
           username: username.trim().toLowerCase(),
           country: country.trim() ? country.trim() : null,
           age: parsedAge,
@@ -290,6 +298,7 @@ export function ProfilePage() {
   function handleResetForm() {
     if (!user) return;
     setDisplayName(user.displayName ?? '');
+    setEmail(user.email ?? '');
     setUsername(user.username ?? '');
     setCountry(user.country ?? '');
     setAgeInput(user.age ? String(user.age) : '');
@@ -468,6 +477,11 @@ export function ProfilePage() {
               </p>
             </CardHeader>
             <CardContent className="space-y-4">
+              {!user?.email?.trim() && (
+                <Alert variant="error">
+                  Email ID is required. Please add and save your email address before using QuizPulse features.
+                </Alert>
+              )}
               {profileMsg && <Alert variant="success">{profileMsg}</Alert>}
               {profileError && <Alert variant="error">{profileError}</Alert>}
 
@@ -483,6 +497,23 @@ export function ProfilePage() {
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="Alex Rivera"
+                />
+              </div>
+
+              <div>
+                <label
+                  htmlFor="profile-email"
+                  className="mb-1.5 block text-xs font-bold uppercase tracking-wider text-on-surface-variant"
+                >
+                  Email ID <span className="text-error">*</span>
+                </label>
+                <Input
+                  id="profile-email"
+                  type="email"
+                  required
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  placeholder="alex@quizpulse.dev"
                 />
               </div>
 
