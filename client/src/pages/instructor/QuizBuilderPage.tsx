@@ -1,13 +1,15 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import {
   ArrowDown,
   ArrowUp,
+  BookmarkPlus,
   Check,
   ChevronRight,
   Cloud,
   Database,
+  Download,
   Eye,
   Plus,
   Radio,
@@ -17,6 +19,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import type {
+  Difficulty,
   EditorQuestionDto,
   QuestionBankItemDto,
   QuestionType,
@@ -27,10 +30,16 @@ import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
 import { ErrorState } from '@/components/ui/StateBoundary';
 import { apiFetch } from '@/lib/api';
+import { triggerFileDownload } from '@/lib/question-bank-io';
 
 interface OptionDraft {
   label: string;
   isCorrect: boolean;
+}
+
+interface CategoryItem {
+  id: string;
+  name: string;
 }
 
 export function QuizBuilderPage() {
@@ -47,17 +56,34 @@ export function QuizBuilderPage() {
   const [options, setOptions] = useState<OptionDraft[]>([
     { label: '', isCorrect: true },
     { label: '', isCorrect: false },
+    { label: '', isCorrect: false },
+    { label: '', isCorrect: false },
   ]);
 
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [bankDrawerOpen, setBankDrawerOpen] = useState(false);
+  const [bankSearch, setBankSearch] = useState('');
+  const [bankCategoryFilter, setBankCategoryFilter] = useState('');
   const [selectedBankIds, setSelectedBankIds] = useState<Set<string>>(new Set());
+
   const [quizTitleDraft, setQuizTitleDraft] = useState('');
+  const [quizDescriptionDraft, setQuizDescriptionDraft] = useState('');
+  const [quizCategoryDraft, setQuizCategoryDraft] = useState('');
+  const [quizDifficultyDraft, setQuizDifficultyDraft] = useState<Difficulty>('MEDIUM');
+  const [quizTimeLimitMinDraft, setQuizTimeLimitMinDraft] = useState('10');
+  const [quizPassingScoreDraft, setQuizPassingScoreDraft] = useState(60);
+  const [quizIsPublicDraft, setQuizIsPublicDraft] = useState(true);
   const [shuffleQuestions, setShuffleQuestions] = useState(false);
   const [shuffleOptions, setShuffleOptions] = useState(false);
   const [showExplanations, setShowExplanations] = useState(true);
+
   const [feedbackMsg, setFeedbackMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+
+  const categoriesQuery = useQuery({
+    queryKey: ['categories'],
+    queryFn: () => apiFetch<CategoryItem[]>('/categories'),
+  });
 
   const quizQuery = useQuery({
     queryKey: ['quiz', quizId],
@@ -72,7 +98,7 @@ export function QuizBuilderPage() {
   });
 
   const bankQuery = useQuery({
-    queryKey: ['question-bank'],
+    queryKey: ['question-bank', 'drawer'],
     queryFn: () => apiFetch<QuestionBankItemDto[]>('/question-bank'),
     enabled: bankDrawerOpen,
   });
@@ -80,6 +106,14 @@ export function QuizBuilderPage() {
   useEffect(() => {
     if (quizQuery.data) {
       setQuizTitleDraft(quizQuery.data.title);
+      setQuizDescriptionDraft(quizQuery.data.description ?? '');
+      setQuizCategoryDraft(quizQuery.data.category.id);
+      setQuizDifficultyDraft(quizQuery.data.difficulty);
+      setQuizTimeLimitMinDraft(
+        quizQuery.data.timeLimitSec ? String(Math.ceil(quizQuery.data.timeLimitSec / 60)) : '0',
+      );
+      setQuizPassingScoreDraft(quizQuery.data.passingScorePct);
+      setQuizIsPublicDraft(quizQuery.data.isPublic);
       setShuffleQuestions(quizQuery.data.shuffleQuestions);
       setShuffleOptions(quizQuery.data.shuffleOptions);
       setShowExplanations(quizQuery.data.showExplanations);
@@ -89,10 +123,11 @@ export function QuizBuilderPage() {
   const questions = questionsQuery.data ?? [];
 
   useEffect(() => {
+    if (selectedQuestionId === 'NEW') return;
     if (questions.length > 0 && (!selectedQuestionId || !questions.some((q) => q.id === selectedQuestionId))) {
       loadQuestionIntoEditor(questions[0]!);
     }
-  }, [questions]);
+  }, [questions, selectedQuestionId]);
 
   function loadQuestionIntoEditor(q: EditorQuestionDto) {
     setSelectedQuestionId(q.id);
@@ -128,15 +163,53 @@ export function QuizBuilderPage() {
     setErrorMsg(null);
   }
 
+  function handleTypeSwitch(nextType: QuestionType) {
+    setQType(nextType);
+    if (nextType === 'TRUE_FALSE') {
+      setOptions([
+        { label: 'True', isCorrect: true },
+        { label: 'False', isCorrect: false },
+      ]);
+      return;
+    }
+    if (nextType === 'MCQ') {
+      const firstCorrectIdx = Math.max(
+        0,
+        options.findIndex((o) => o.isCorrect),
+      );
+      setOptions((prev) => prev.map((o, i) => ({ ...o, isCorrect: i === firstCorrectIdx })));
+    }
+  }
+
+  function validateCurrentQuestion(): string | null {
+    if (prompt.trim().length < 3) {
+      return 'Question prompt must be at least 3 characters.';
+    }
+    if (options.length < 2) {
+      return 'At least 2 answer options are required.';
+    }
+    if (options.some((o) => o.label.trim().length === 0)) {
+      return 'All answer option labels must be non-empty.';
+    }
+    const correctCount = options.filter((o) => o.isCorrect).length;
+    if ((qType === 'MCQ' || qType === 'TRUE_FALSE') && correctCount !== 1) {
+      return `${qType} questions require exactly 1 correct answer.`;
+    }
+    if (qType === 'MULTI_SELECT' && correctCount < 1) {
+      return 'Multi-Select questions require at least 1 correct answer.';
+    }
+    return null;
+  }
+
   const saveQuestionMutation = useMutation({
     mutationFn: () => {
       const payload = {
         type: qType,
-        prompt,
-        explanation: explanation || null,
-        points: Number(points),
-        timeLimitSec: Number(timeLimitSec),
-        options,
+        prompt: prompt.trim(),
+        explanation: explanation.trim() || null,
+        points: Number(points) || 100,
+        timeLimitSec: Number(timeLimitSec) || 30,
+        options: options.map((o) => ({ label: o.label.trim(), isCorrect: o.isCorrect })),
       };
       if (selectedQuestionId && selectedQuestionId !== 'NEW') {
         return apiFetch<EditorQuestionDto>(`/quizzes/${quizId}/questions/${selectedQuestionId}`, {
@@ -159,14 +232,51 @@ export function QuizBuilderPage() {
     onError: (err: Error) => setErrorMsg(err.message),
   });
 
+  function handleSaveQuestion() {
+    const validationErr = validateCurrentQuestion();
+    if (validationErr) {
+      setErrorMsg(validationErr);
+      return;
+    }
+    saveQuestionMutation.mutate();
+  }
+
+  const saveToBankMutation = useMutation({
+    mutationFn: () => {
+      const catId = quizQuery.data?.category.id || categoriesQuery.data?.[0]?.id;
+      return apiFetch('/question-bank', {
+        method: 'POST',
+        body: JSON.stringify({
+          categoryId: catId,
+          type: qType,
+          difficulty: quizQuery.data?.difficulty ?? 'MEDIUM',
+          prompt: prompt.trim(),
+          explanation: explanation.trim() || null,
+          points: Number(points) || 100,
+          timeLimitSec: Number(timeLimitSec) || 30,
+          tags: quizQuery.data?.tags ?? [],
+          options: options.map((o) => ({ label: o.label.trim(), isCorrect: o.isCorrect })),
+        }),
+      });
+    },
+    onSuccess: () => {
+      setErrorMsg(null);
+      setFeedbackMsg('Saved question to Question Bank');
+      void queryClient.invalidateQueries({ queryKey: ['question-bank'] });
+    },
+    onError: (err: Error) => setErrorMsg(err.message),
+  });
+
   const deleteQuestionMutation = useMutation({
     mutationFn: (qId: string) =>
       apiFetch(`/quizzes/${quizId}/questions/${qId}`, { method: 'DELETE' }),
     onSuccess: () => {
       setSelectedQuestionId(null);
+      setFeedbackMsg('Question deleted');
       void queryClient.invalidateQueries({ queryKey: ['quiz', quizId, 'questions'] });
       void queryClient.invalidateQueries({ queryKey: ['quiz', quizId] });
     },
+    onError: (err: Error) => setErrorMsg(err.message),
   });
 
   const reorderMutation = useMutation({
@@ -184,6 +294,12 @@ export function QuizBuilderPage() {
         method: 'PATCH',
         body: JSON.stringify({
           title: quizTitleDraft,
+          description: quizDescriptionDraft.trim() || null,
+          categoryId: quizCategoryDraft || undefined,
+          difficulty: quizDifficultyDraft,
+          timeLimitSec: Number(quizTimeLimitMinDraft) > 0 ? Number(quizTimeLimitMinDraft) * 60 : null,
+          passingScorePct: Number(quizPassingScoreDraft),
+          isPublic: quizIsPublicDraft,
           shuffleQuestions,
           shuffleOptions,
           showExplanations,
@@ -219,6 +335,7 @@ export function QuizBuilderPage() {
       void queryClient.invalidateQueries({ queryKey: ['quiz', quizId, 'questions'] });
       void queryClient.invalidateQueries({ queryKey: ['quiz', quizId] });
     },
+    onError: (err: Error) => setErrorMsg(err.message),
   });
 
   const hostLiveMutation = useMutation({
@@ -230,6 +347,17 @@ export function QuizBuilderPage() {
     onSuccess: (s) => navigate(`/live/${s.pinCode}`),
     onError: (err: Error) => setErrorMsg(err.message),
   });
+
+  async function handleExportQuizJson() {
+    try {
+      const data = await apiFetch<{ quiz: { slug?: string } }>(`/quizzes/${quizId}/export`);
+      const filename = `${quiz?.slug ?? 'quiz'}-export.json`;
+      triggerFileDownload(filename, JSON.stringify(data, null, 2), 'application/json');
+      setFeedbackMsg('Exported quiz JSON');
+    } catch (err) {
+      setErrorMsg((err as Error).message);
+    }
+  }
 
   function moveQuestion(index: number, delta: -1 | 1) {
     const target = index + delta;
@@ -250,6 +378,21 @@ export function QuizBuilderPage() {
     );
   }
 
+  const filteredBankItems = useMemo(() => {
+    const list = bankQuery.data ?? [];
+    return list.filter((item) => {
+      if (bankCategoryFilter && item.categoryId !== bankCategoryFilter) return false;
+      if (bankSearch.trim()) {
+        const needle = bankSearch.toLowerCase();
+        return (
+          item.prompt.toLowerCase().includes(needle) ||
+          item.categoryName.toLowerCase().includes(needle)
+        );
+      }
+      return true;
+    });
+  }, [bankQuery.data, bankCategoryFilter, bankSearch]);
+
   if (quizQuery.isError) {
     return (
       <AppShell>
@@ -264,7 +407,7 @@ export function QuizBuilderPage() {
   return (
     <AppShell>
       <div className="flex flex-col space-y-6">
-        {/* Top Quiz Bar matching INS-04 */}
+        {/* Top Quiz Bar */}
         <section className="flex flex-col justify-between gap-4 rounded-2xl bg-surface-container-lowest p-5 shadow-sm xl:flex-row xl:items-center">
           <div>
             <nav className="mb-1 flex items-center gap-1.5 text-xs font-medium text-on-surface-variant">
@@ -298,6 +441,9 @@ export function QuizBuilderPage() {
             <Button variant="outline" size="sm" onClick={() => setBankDrawerOpen(true)}>
               <Database className="h-4 w-4" /> Import from Bank
             </Button>
+            <Button variant="outline" size="sm" onClick={() => void handleExportQuizJson()}>
+              <Download className="h-4 w-4" /> Export JSON
+            </Button>
             {quiz && (
               <Link to={`/quizzes/${quiz.id}`}>
                 <Button variant="ghost" size="sm">
@@ -319,7 +465,7 @@ export function QuizBuilderPage() {
 
         {errorMsg && <Alert variant="error">{errorMsg}</Alert>}
 
-        {/* Two-Column Split-Pane Builder matching INS-04 */}
+        {/* Two-Column Split-Pane Builder */}
         <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-12">
           {/* LEFT PANE: Question Navigator */}
           <div className="flex flex-col gap-4 lg:sticky lg:top-20 lg:col-span-4 xl:col-span-3">
@@ -402,7 +548,7 @@ export function QuizBuilderPage() {
             </div>
           </div>
 
-          {/* RIGHT MAIN EDITOR PANE matching INS-04 */}
+          {/* RIGHT MAIN EDITOR PANE */}
           <div className="flex flex-col gap-6 lg:col-span-8 xl:col-span-9">
             {/* Archetype Selector */}
             <div className="flex flex-col gap-2 rounded-2xl bg-surface-container-lowest p-4 shadow-sm">
@@ -414,15 +560,7 @@ export function QuizBuilderPage() {
                   <button
                     key={t}
                     type="button"
-                    onClick={() => {
-                      setQType(t);
-                      if (t === 'TRUE_FALSE') {
-                        setOptions([
-                          { label: 'True', isCorrect: true },
-                          { label: 'False', isCorrect: false },
-                        ]);
-                      }
-                    }}
+                    onClick={() => handleTypeSwitch(t)}
                     className={`rounded-xl px-3 py-2.5 font-headline text-xs font-bold transition-all ${
                       qType === t
                         ? 'bg-primary text-on-primary shadow-sm'
@@ -480,7 +618,7 @@ export function QuizBuilderPage() {
               </div>
             </div>
 
-            {/* Answer Options Section matching INS-04 */}
+            {/* Answer Options Section */}
             <div className="flex flex-col gap-4 rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
               <div>
                 <h2 className="font-headline text-base font-bold text-on-surface">Answer Options</h2>
@@ -551,7 +689,7 @@ export function QuizBuilderPage() {
               )}
             </div>
 
-            {/* Scholar Explanation matching INS-04 */}
+            {/* Scholar Explanation & Actions */}
             <div className="flex flex-col gap-3 rounded-2xl bg-surface-container-lowest p-6 shadow-sm">
               <div className="flex items-center gap-2">
                 <School className="h-5 w-5 text-primary" />
@@ -566,10 +704,27 @@ export function QuizBuilderPage() {
                 placeholder="Shown to learners only after submission or reveal..."
                 className="w-full rounded-xl bg-surface-container-low p-4 text-sm text-on-surface focus:outline-none focus:ring-2 focus:ring-primary"
               />
-              <div className="flex justify-end">
+              <div className="flex flex-wrap justify-end gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="lg"
+                  disabled={saveToBankMutation.isPending}
+                  onClick={() => {
+                    const validationErr = validateCurrentQuestion();
+                    if (validationErr) {
+                      setErrorMsg(validationErr);
+                      return;
+                    }
+                    saveToBankMutation.mutate();
+                  }}
+                >
+                  <BookmarkPlus className="h-4 w-4" />
+                  {saveToBankMutation.isPending ? 'Saving...' : 'Save to Bank'}
+                </Button>
                 <Button
                   size="lg"
-                  onClick={() => saveQuestionMutation.mutate()}
+                  onClick={handleSaveQuestion}
                   disabled={saveQuestionMutation.isPending}
                 >
                   {saveQuestionMutation.isPending
@@ -587,7 +742,7 @@ export function QuizBuilderPage() {
       {/* Settings Modal */}
       {settingsOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-4 backdrop-blur-sm">
-          <div className="w-full max-w-md space-y-4 rounded-2xl bg-surface-container-lowest p-6 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-lg space-y-4 overflow-y-auto rounded-2xl bg-surface-container-lowest p-6 shadow-2xl">
             <h3 className="font-headline text-lg font-bold">Quiz Settings</h3>
             <div>
               <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
@@ -599,6 +754,83 @@ export function QuizBuilderPage() {
                 className="w-full rounded-xl bg-surface-container-low px-3 py-2 text-sm font-medium"
               />
             </div>
+            <div>
+              <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
+                Description
+              </label>
+              <textarea
+                rows={2}
+                value={quizDescriptionDraft}
+                onChange={(e) => setQuizDescriptionDraft(e.target.value)}
+                className="w-full rounded-xl bg-surface-container-low px-3 py-2 text-sm"
+              />
+            </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
+                  Category
+                </label>
+                <select
+                  value={quizCategoryDraft}
+                  onChange={(e) => setQuizCategoryDraft(e.target.value)}
+                  className="h-10 w-full rounded-xl bg-surface-container-low px-3 text-sm"
+                >
+                  {categoriesQuery.data?.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
+                  Difficulty
+                </label>
+                <select
+                  value={quizDifficultyDraft}
+                  onChange={(e) => setQuizDifficultyDraft(e.target.value as Difficulty)}
+                  className="h-10 w-full rounded-xl bg-surface-container-low px-3 text-sm"
+                >
+                  <option value="EASY">Easy</option>
+                  <option value="MEDIUM">Medium</option>
+                  <option value="HARD">Hard</option>
+                </select>
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
+                  Time Limit (Min)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={240}
+                  value={quizTimeLimitMinDraft}
+                  onChange={(e) => setQuizTimeLimitMinDraft(e.target.value)}
+                  className="w-full rounded-xl bg-surface-container-low px-3 py-2 font-mono text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
+                  Passing Score (%)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  max={100}
+                  value={quizPassingScoreDraft}
+                  onChange={(e) => setQuizPassingScoreDraft(Number(e.target.value))}
+                  className="w-full rounded-xl bg-surface-container-low px-3 py-2 font-mono text-sm"
+                />
+              </div>
+            </div>
+            <label className="flex items-center justify-between text-sm">
+              <span>Public in Explore Catalog</span>
+              <input
+                type="checkbox"
+                checked={quizIsPublicDraft}
+                onChange={(e) => setQuizIsPublicDraft(e.target.checked)}
+              />
+            </label>
             <label className="flex items-center justify-between text-sm">
               <span>Shuffle Question Order</span>
               <input
@@ -636,11 +868,54 @@ export function QuizBuilderPage() {
       {/* Question Bank Import Modal */}
       {bankDrawerOpen && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-on-surface/40 p-4 backdrop-blur-sm">
-          <div className="flex max-h-[80vh] w-full max-w-2xl flex-col space-y-4 rounded-2xl bg-surface-container-lowest p-6 shadow-2xl">
-            <h3 className="font-headline text-lg font-bold">Import from Question Bank</h3>
+          <div className="flex max-h-[82vh] w-full max-w-2xl flex-col space-y-4 rounded-2xl bg-surface-container-lowest p-6 shadow-2xl">
+            <div className="flex items-center justify-between">
+              <h3 className="font-headline text-lg font-bold">Import from Question Bank</h3>
+              {filteredBankItems.length > 0 && (
+                <button
+                  type="button"
+                  onClick={() =>
+                    setSelectedBankIds((prev) =>
+                      prev.size === filteredBankItems.length
+                        ? new Set()
+                        : new Set(filteredBankItems.map((i) => i.id)),
+                    )
+                  }
+                  className="text-xs font-bold text-primary hover:underline"
+                >
+                  {selectedBankIds.size === filteredBankItems.length ? 'Clear All' : 'Select All'}
+                </button>
+              )}
+            </div>
+
+            {importBankMutation.isError && (
+              <Alert variant="error">{(importBankMutation.error as Error).message}</Alert>
+            )}
+
+            <div className="grid gap-2 sm:grid-cols-2">
+              <input
+                value={bankSearch}
+                onChange={(e) => setBankSearch(e.target.value)}
+                placeholder="Filter bank questions..."
+                className="h-9 rounded-lg border border-outline-variant bg-surface-container-low px-3 text-sm"
+              />
+              <select
+                value={bankCategoryFilter}
+                onChange={(e) => setBankCategoryFilter(e.target.value)}
+                className="h-9 rounded-lg border border-outline-variant bg-surface-container-low px-3 text-sm"
+              >
+                <option value="">All Categories</option>
+                {categoriesQuery.data?.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
             <div className="flex-1 space-y-2 overflow-y-auto">
-              {bankQuery.data?.length ? (
-                bankQuery.data.map((item) => {
+              {filteredBankItems.length > 0 ? (
+                filteredBankItems.map((item) => {
                   const checked = selectedBankIds.has(item.id);
                   return (
                     <label
@@ -662,7 +937,7 @@ export function QuizBuilderPage() {
                       <div>
                         <p className="text-sm font-semibold text-on-surface">{item.prompt}</p>
                         <p className="text-xs text-on-surface-variant">
-                          {item.type} · {item.difficulty} · {item.defaultPoints} pts
+                          {item.categoryName} · {item.type} · {item.difficulty} · {item.defaultPoints} pts
                         </p>
                       </div>
                     </label>
@@ -670,7 +945,7 @@ export function QuizBuilderPage() {
                 })
               ) : (
                 <p className="text-sm text-on-surface-variant">
-                  Your Question Bank is empty. Create reusable items under Question Bank first.
+                  No matching Question Bank items. Create or bulk-import items in Question Bank first.
                 </p>
               )}
             </div>

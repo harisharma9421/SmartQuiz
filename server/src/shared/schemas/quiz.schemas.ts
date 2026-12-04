@@ -104,6 +104,23 @@ export const importBankQuestionsSchema = z.object({
   bankItemIds: z.array(z.string().uuid()).min(1).max(50),
 });
 
+export const bulkImportBankItemSchema = baseQuestionSchema
+  .extend({
+    categoryId: z.string().uuid().optional(),
+    categorySlug: z.string().trim().min(1).max(90).optional(),
+    difficulty: z.enum(Difficulties).default('MEDIUM'),
+    tags: z.array(z.string().trim().min(1).max(30)).max(10).default([]),
+  })
+  .superRefine(validateQuestionOptions);
+
+export const bulkImportBankSchema = z.object({
+  defaultCategoryId: z.string().uuid().optional(),
+  items: z
+    .array(bulkImportBankItemSchema)
+    .min(1, 'At least 1 question is required for bulk import')
+    .max(100, 'Maximum 100 questions per import batch'),
+});
+
 export const quizListQuerySchema = z.object({
   q: z.string().trim().max(100).optional(),
   category: z.string().trim().max(90).optional(),
@@ -118,4 +135,5 @@ export type CreateQuizInput = z.infer<typeof createQuizSchema>;
 export type UpdateQuizInput = z.infer<typeof updateQuizSchema>;
 export type CreateQuestionInput = z.infer<typeof createQuestionSchema>;
 export type CreateBankItemInput = z.infer<typeof createBankItemSchema>;
+export type BulkImportBankInput = z.infer<typeof bulkImportBankSchema>;
 export type QuizListQuery = z.infer<typeof quizListQuerySchema>;

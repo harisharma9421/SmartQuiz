@@ -18,15 +18,29 @@ export interface StudentAnalyticsDto {
 export interface InstructorQuizAnalyticsDto {
   quizId: string;
   quizTitle: string;
+  quizStatus: string;
+  difficulty: string;
+  passingScorePct: number;
   totalAttempts: number;
   averageScorePct: number;
   passRatePct: number;
   averageDurationSec: number;
+  scoreDistribution: Array<{ bucket: string; count: number }>;
   questionStats: Array<{
     questionId: string;
     prompt: string;
     answeredCount: number;
     correctRatePct: number;
+    avgTimeSpentSec: number;
+  }>;
+  recentAttempts: Array<{
+    attemptId: string;
+    displayName: string;
+    username: string;
+    scorePct: number;
+    passed: boolean;
+    durationSec: number;
+    submittedAt: string;
   }>;
 }
 
@@ -60,7 +74,20 @@ export class PrismaAnalyticsStore implements AnalyticsStore {
         status: { in: ['SUBMITTED', 'EXPIRED'] },
         submittedAt: { gte: since },
       },
-      include: { quiz: { include: { category: { select: { name: true } } } } },
+      select: {
+        totalQuestions: true,
+        correctCount: true,
+        accuracyPct: true,
+        passed: true,
+        submittedAt: true,
+        startedAt: true,
+        quiz: {
+          select: {
+            title: true,
+            category: { select: { name: true } },
+          },
+        },
+      },
       orderBy: { submittedAt: 'asc' },
     });
 
@@ -109,68 +136,124 @@ export class PrismaAnalyticsStore implements AnalyticsStore {
   ): Promise<InstructorQuizAnalyticsDto> {
     const quiz = await this.prisma.quiz.findUnique({
       where: { id: quizId },
-      include: {
-        questions: { orderBy: { orderIndex: 'asc' } },
-        attempts: {
-          where: { status: { in: ['SUBMITTED', 'EXPIRED'] } },
-          include: { answers: true },
+      select: {
+        id: true,
+        title: true,
+        creatorId: true,
+        status: true,
+        difficulty: true,
+        passingScorePct: true,
+        questions: {
+          orderBy: { orderIndex: 'asc' },
+          select: { id: true, prompt: true },
         },
       },
     });
     if (!quiz) throw Errors.notFound('Quiz not found');
     assertOwnerOrAdmin(principal, quiz.creatorId);
 
-    const totalAttempts = quiz.attempts.length;
+    const [attempts, answerAggs] = await Promise.all([
+      this.prisma.attempt.findMany({
+        where: { quizId, status: { in: ['SUBMITTED', 'EXPIRED'] } },
+        select: {
+          id: true,
+          score: true,
+          maxScore: true,
+          passed: true,
+          durationSec: true,
+          submittedAt: true,
+          startedAt: true,
+          user: { select: { displayName: true, username: true } },
+        },
+        orderBy: { submittedAt: 'desc' },
+      }),
+      this.prisma.attemptAnswer.groupBy({
+        by: ['questionId', 'isCorrect'],
+        where: {
+          attempt: {
+            quizId,
+            status: { in: ['SUBMITTED', 'EXPIRED'] },
+          },
+        },
+        _count: { _all: true },
+        _avg: { timeSpentSec: true },
+      }),
+    ]);
+
+    const totalAttempts = attempts.length;
+    const scorePcts = attempts.map((a) => (a.maxScore > 0 ? (a.score / a.maxScore) * 100 : 0));
     const avgScorePct =
       totalAttempts > 0
-        ? Number(
-            (
-              quiz.attempts.reduce(
-                (s, a) => s + (a.maxScore > 0 ? (a.score / a.maxScore) * 100 : 0),
-                0,
-              ) / totalAttempts
-            ).toFixed(1),
-          )
+        ? Number((scorePcts.reduce((s, p) => s + p, 0) / totalAttempts).toFixed(1))
         : 0;
     const passRatePct =
       totalAttempts > 0
-        ? Number(
-            ((quiz.attempts.filter((a) => a.passed).length / totalAttempts) * 100).toFixed(1),
-          )
+        ? Number(((attempts.filter((a) => a.passed).length / totalAttempts) * 100).toFixed(1))
         : 0;
     const avgDurationSec =
       totalAttempts > 0
-        ? Math.round(
-            quiz.attempts.reduce((s, a) => s + (a.durationSec ?? 0), 0) / totalAttempts,
-          )
+        ? Math.round(attempts.reduce((s, a) => s + (a.durationSec ?? 0), 0) / totalAttempts)
         : 0;
 
+    const buckets = [
+      { bucket: '0-39%', count: 0 },
+      { bucket: '40-59%', count: 0 },
+      { bucket: '60-79%', count: 0 },
+      { bucket: '80-100%', count: 0 },
+    ];
+    for (const pct of scorePcts) {
+      if (pct < 40) buckets[0]!.count += 1;
+      else if (pct < 60) buckets[1]!.count += 1;
+      else if (pct < 80) buckets[2]!.count += 1;
+      else buckets[3]!.count += 1;
+    }
+
+    const qAggMap = new Map<string, { total: number; correct: number; timeSum: number }>();
+    for (const row of answerAggs) {
+      const entry = qAggMap.get(row.questionId) ?? { total: 0, correct: 0, timeSum: 0 };
+      const cnt = row._count._all;
+      entry.total += cnt;
+      if (row.isCorrect) entry.correct += cnt;
+      entry.timeSum += (row._avg.timeSpentSec ?? 0) * cnt;
+      qAggMap.set(row.questionId, entry);
+    }
+
     const questionStats = quiz.questions.map((q) => {
-      let answered = 0;
-      let correct = 0;
-      for (const att of quiz.attempts) {
-        const ans = att.answers.find((a) => a.questionId === q.id);
-        if (ans) {
-          answered += 1;
-          if (ans.isCorrect) correct += 1;
-        }
-      }
+      const agg = qAggMap.get(q.id);
+      const answered = agg?.total ?? 0;
+      const correct = agg?.correct ?? 0;
       return {
         questionId: q.id,
         prompt: q.prompt,
         answeredCount: answered,
         correctRatePct: answered > 0 ? Number(((correct / answered) * 100).toFixed(1)) : 0,
+        avgTimeSpentSec: answered > 0 ? Math.round((agg?.timeSum ?? 0) / answered) : 0,
       };
     });
+
+    const recentAttempts = attempts.slice(0, 10).map((a) => ({
+      attemptId: a.id,
+      displayName: a.user.displayName,
+      username: a.user.username,
+      scorePct: a.maxScore > 0 ? Number(((a.score / a.maxScore) * 100).toFixed(1)) : 0,
+      passed: a.passed,
+      durationSec: a.durationSec ?? 0,
+      submittedAt: (a.submittedAt ?? a.startedAt).toISOString(),
+    }));
 
     return {
       quizId: quiz.id,
       quizTitle: quiz.title,
+      quizStatus: quiz.status,
+      difficulty: quiz.difficulty,
+      passingScorePct: quiz.passingScorePct,
       totalAttempts,
       averageScorePct: avgScorePct,
       passRatePct,
       averageDurationSec: avgDurationSec,
+      scoreDistribution: buckets,
       questionStats,
+      recentAttempts,
     };
   }
 

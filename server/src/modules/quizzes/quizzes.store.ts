@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { Difficulty, PrismaClient, QuestionType, QuizStatus } from '@prisma/client';
 import type {
+  BulkImportBankInput,
   CreateBankItemInput,
   CreateQuestionInput,
   CreateQuizInput,
@@ -10,6 +11,7 @@ import type {
   QuizSummaryDto,
   UpdateQuizInput,
 } from '../../shared/index.js';
+import { Errors } from '../../lib/errors.js';
 
 export interface QuizStore {
   listPublicQuizzes(query: QuizListQuery): Promise<{ items: QuizSummaryDto[]; total: number }>;
@@ -40,6 +42,7 @@ export interface QuizStore {
     filters: { q?: string; categoryId?: string; difficulty?: Difficulty; type?: QuestionType },
   ): Promise<QuestionBankItemDto[]>;
   createBankItem(ownerId: string, input: CreateBankItemInput): Promise<QuestionBankItemDto>;
+  bulkImportBankItems(ownerId: string, input: BulkImportBankInput): Promise<QuestionBankItemDto[]>;
   updateBankItem(
     ownerId: string,
     itemId: string,
@@ -467,6 +470,85 @@ export class PrismaQuizStore implements QuizStore {
       options: row.options,
       createdAt: row.createdAt.toISOString(),
     };
+  }
+
+  async bulkImportBankItems(
+    ownerId: string,
+    input: BulkImportBankInput,
+  ): Promise<QuestionBankItemDto[]> {
+    const categories = await this.prisma.category.findMany({
+      select: { id: true, slug: true },
+    });
+    const byId = new Set(categories.map((c) => c.id));
+    const idBySlug = new Map(categories.map((c) => [c.slug, c.id]));
+
+    const resolvedItems = input.items.map((item, idx) => {
+      let resolvedCategoryId: string | undefined;
+      if (item.categoryId && byId.has(item.categoryId)) {
+        resolvedCategoryId = item.categoryId;
+      } else if (item.categorySlug && idBySlug.has(item.categorySlug)) {
+        resolvedCategoryId = idBySlug.get(item.categorySlug);
+      } else if (input.defaultCategoryId && byId.has(input.defaultCategoryId)) {
+        resolvedCategoryId = input.defaultCategoryId;
+      }
+
+      if (!resolvedCategoryId) {
+        throw Errors.validation(
+          `Item #${idx + 1} ("${item.prompt.slice(0, 35)}") is missing a valid categoryId or categorySlug`,
+        );
+      }
+      return { item, resolvedCategoryId };
+    });
+
+    const createdRows = await this.prisma.$transaction(async (tx) => {
+      const results = [];
+      for (const { item, resolvedCategoryId } of resolvedItems) {
+        const row = await tx.questionBankItem.create({
+          data: {
+            ownerId,
+            categoryId: resolvedCategoryId,
+            type: item.type,
+            difficulty: item.difficulty,
+            prompt: item.prompt,
+            explanation: item.explanation ?? null,
+            mediaUrl: item.mediaUrl ?? null,
+            defaultPoints: item.points,
+            defaultTimeLimitSec: item.timeLimitSec ?? 30,
+            tags: item.tags,
+            options: {
+              create: item.options.map((opt, idx) => ({
+                label: opt.label,
+                isCorrect: opt.isCorrect,
+                orderIndex: idx,
+              })),
+            },
+          },
+          include: {
+            category: { select: { name: true } },
+            options: { orderBy: { orderIndex: 'asc' } },
+          },
+        });
+        results.push(row);
+      }
+      return results;
+    });
+
+    return createdRows.map((row) => ({
+      id: row.id,
+      ownerId: row.ownerId,
+      categoryId: row.categoryId,
+      categoryName: row.category.name,
+      type: row.type,
+      difficulty: row.difficulty,
+      prompt: row.prompt,
+      explanation: row.explanation,
+      mediaUrl: row.mediaUrl,
+      defaultPoints: row.defaultPoints,
+      defaultTimeLimitSec: row.defaultTimeLimitSec,
+      tags: row.tags,
+      options: row.options,
+      createdAt: row.createdAt.toISOString(),
+    }));
   }
 
   async updateBankItem(
