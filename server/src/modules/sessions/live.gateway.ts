@@ -36,6 +36,8 @@ interface ActiveParticipant extends LiveParticipantDto {
   correctCount: number;
   maxStreak: number;
   rank: number;
+  /** Socket ids currently representing this participant. */
+  socketIds: Set<string>;
 }
 
 interface ActiveRoomState {
@@ -384,9 +386,11 @@ export async function createLiveSocketServer(
             maxStreak: 0,
             rank: room.participants.size + 1,
             isConnected: true,
+            socketIds: new Set([socket.id]),
           };
           room.participants.set(participant.id, participant);
         } else {
+          participant.socketIds.add(socket.id);
           participant.isConnected = true;
         }
         socket.data.participantId = participant.id;
@@ -413,6 +417,27 @@ export async function createLiveSocketServer(
       }
       socket.join(`room:${pin}`);
       socket.emit('room:state', coordinator.buildSyncState(room, socket.data.participantId));
+    });
+
+    socket.on('disconnect', () => {
+      const pin = socket.data.pin;
+      const participantId = socket.data.participantId;
+      if (!pin || !participantId) return;
+
+      void coordinator.getOrLoadRoom(pin).then((room) => {
+        const participant = room?.participants.get(participantId);
+        if (!room || !participant) return;
+
+        participant.socketIds.delete(socket.id);
+        if (participant.socketIds.size > 0) return;
+
+        participant.isConnected = false;
+        const connectedCount = [...room.participants.values()].filter((p) => p.isConnected).length;
+        liveNs.to(`room:${pin}`).emit('room:player_left', {
+          participantId,
+          count: connectedCount,
+        });
+      });
     });
 
     socket.on('host:start', async ({ pin }) => {

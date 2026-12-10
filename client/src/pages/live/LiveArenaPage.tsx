@@ -108,7 +108,21 @@ export function LiveArenaPage() {
         const exists = prev.participants.some((p) => p.id === participant.id);
         return {
           ...prev,
-          participants: exists ? prev.participants : [...prev.participants, participant],
+          participants: exists
+            ? prev.participants.map((p) => (p.id === participant.id ? participant : p))
+            : [...prev.participants, participant],
+        };
+      });
+    });
+
+    socket.on('room:player_left', ({ participantId }) => {
+      setRoomState((prev) => {
+        if (!prev) return prev;
+        return {
+          ...prev,
+          participants: prev.participants.map((p) =>
+            p.id === participantId ? { ...p, isConnected: false } : p,
+          ),
         };
       });
     });

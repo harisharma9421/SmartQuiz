@@ -207,6 +207,7 @@ describe('QuizPulse End-to-End Quiz Engine, Gamification, Moderation & Live Mult
       .send({ quizId });
     expect(sessionRes.status).toBe(201);
     const pin = sessionRes.body.data.pinCode as string;
+    expect(pin).toMatch(/^\d{6}$/);
 
     const hostSocket = createSocketClient(`${baseUrl}/live`, {
       auth: { token: hostToken, pin },
@@ -215,6 +216,9 @@ describe('QuizPulse End-to-End Quiz Engine, Gamification, Moderation & Live Mult
     const playerSocket = createSocketClient(`${baseUrl}/live`, {
       auth: { pin },
       transports: ['websocket'],
+    });
+    const playerJoinedPromise = new Promise<string>((resolve) => {
+      hostSocket.once('room:player_joined', ({ participant }) => resolve(participant.id));
     });
 
     await new Promise<void>((resolve) => {
@@ -231,20 +235,50 @@ describe('QuizPulse End-to-End Quiz Engine, Gamification, Moderation & Live Mult
       playerSocket.emit('room:join', { pin, nickname: 'PlayerOne' });
     });
 
+    const playerId = await playerJoinedPromise;
+    const playerLeftPromise = new Promise<{ participantId: string; count: number }>((resolve) => {
+      hostSocket.once('room:player_left', resolve);
+    });
+    playerSocket.disconnect();
+    expect(await playerLeftPromise).toEqual({ participantId: playerId, count: 0 });
+
+    const reconnectedSocket = createSocketClient(`${baseUrl}/live`, {
+      auth: { pin },
+      transports: ['websocket'],
+      reconnection: false,
+    });
+    const reconnectedState = await new Promise<{
+      participants: Array<{ id: string; nickname: string; isConnected: boolean }>;
+    }>((resolve) => {
+      reconnectedSocket.once('room:state', resolve);
+      reconnectedSocket.emit('room:join', { pin, nickname: 'PlayerOne' });
+    });
+    expect(reconnectedState.participants.find((p) => p.id === playerId)).toMatchObject({
+      id: playerId,
+      nickname: 'PlayerOne',
+      isConnected: true,
+    });
+
     const podiumPromise = new Promise<{ podium: Array<{ nickname: string; score: number }> }>(
       (resolve) => {
-        playerSocket.on('session:ended', resolve);
+        reconnectedSocket.on('session:ended', resolve);
       },
     );
 
     const revealPromise = new Promise<{ correctOptionIds: string[] }>((resolve) => {
-      playerSocket.on('question:reveal', resolve);
+      reconnectedSocket.on('question:reveal', resolve);
     });
 
-    playerSocket.on('question:start', (q) => {
+    const leaderboardPromise = new Promise<{ topPlayers: Array<{ nickname: string; score: number }> }>(
+      (resolve) => {
+        reconnectedSocket.on('leaderboard:update', resolve);
+      },
+    );
+
+    reconnectedSocket.on('question:start', (q) => {
       expect((q.question.options[0] as { isCorrect?: boolean }).isCorrect).toBeUndefined();
       const opt4 = q.question.options.find((o) => o.label === '4')!;
-      playerSocket.emit('player:answer', {
+      reconnectedSocket.emit('player:answer', {
         pin,
         questionId: q.question.id,
         selectedOptionIds: [opt4.id],
@@ -254,6 +288,8 @@ describe('QuizPulse End-to-End Quiz Engine, Gamification, Moderation & Live Mult
     hostSocket.emit('host:start', { pin });
     const revealed = await revealPromise;
     expect(revealed.correctOptionIds).toHaveLength(1);
+    const leaderboard = await leaderboardPromise;
+    expect(leaderboard.topPlayers[0]).toMatchObject({ nickname: 'PlayerOne' });
 
     hostSocket.emit('host:next', { pin });
     const ended = await podiumPromise;
@@ -261,7 +297,7 @@ describe('QuizPulse End-to-End Quiz Engine, Gamification, Moderation & Live Mult
     expect(ended.podium[0]?.score).toBeGreaterThan(0);
 
     hostSocket.disconnect();
-    playerSocket.disconnect();
+    reconnectedSocket.disconnect();
     io.close();
   });
 });
