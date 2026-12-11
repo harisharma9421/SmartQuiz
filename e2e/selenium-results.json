@@ -1,5 +1,5 @@
 {
-  "timestamp": "2026-12-02 14:26:09",
+  "timestamp": "2026-12-11 22:36:41",
   "browser": "Chrome (Headless)",
   "base_url": "http://localhost:5173",
   "summary": {
@@ -7,7 +7,7 @@
     "passed": 20,
     "failed": 0,
     "pass_rate": 100.0,
-    "duration_ms": 10925.0
+    "duration_ms": 11364.6
   },
   "results": [
     {
@@ -15,7 +15,7 @@
       "module": "Public",
       "title": "Landing page loads with hero heading",
       "status": "PASSED",
-      "duration_ms": 1013.4,
+      "duration_ms": 1917.4,
       "error": ""
     },
     {
@@ -23,7 +23,7 @@
       "module": "UI & Styling",
       "title": "Category pill strip hides scrollbar while remaining scrollable",
       "status": "PASSED",
-      "duration_ms": 516.7,
+      "duration_ms": 618.3,
       "error": ""
     },
     {
@@ -31,7 +31,7 @@
       "module": "Public",
       "title": "Category filter pills are interactive",
       "status": "PASSED",
-      "duration_ms": 521.1,
+      "duration_ms": 1119.1,
       "error": ""
     },
     {
@@ -39,7 +39,7 @@
       "module": "UI & Styling",
       "title": "Light/Dark theme toggle updates document theme",
       "status": "PASSED",
-      "duration_ms": 591.1,
+      "duration_ms": 466.7,
       "error": ""
     },
     {
@@ -47,7 +47,7 @@
       "module": "Public",
       "title": "Explore catalog page renders",
       "status": "PASSED",
-      "duration_ms": 281.6,
+      "duration_ms": 392.1,
       "error": ""
     },
     {
@@ -55,7 +55,7 @@
       "module": "Public",
       "title": "Leaderboards page renders",
       "status": "PASSED",
-      "duration_ms": 283.9,
+      "duration_ms": 338.9,
       "error": ""
     },
     {
@@ -63,7 +63,7 @@
       "module": "Live Arena",
       "title": "Join Room page renders PIN input",
       "status": "PASSED",
-      "duration_ms": 248.5,
+      "duration_ms": 260.1,
       "error": ""
     },
     {
@@ -71,7 +71,7 @@
       "module": "Authentication",
       "title": "Student registration & redirect to /student",
       "status": "PASSED",
-      "duration_ms": 1860.1,
+      "duration_ms": 1350.6,
       "error": ""
     },
     {
@@ -79,7 +79,7 @@
       "module": "Student & Account",
       "title": "Student Dashboard loads",
       "status": "PASSED",
-      "duration_ms": 335.9,
+      "duration_ms": 745.6,
       "error": ""
     },
     {
@@ -87,7 +87,7 @@
       "module": "Student & Account",
       "title": "Student Attempts History loads",
       "status": "PASSED",
-      "duration_ms": 320.9,
+      "duration_ms": 226.2,
       "error": ""
     },
     {
@@ -95,7 +95,7 @@
       "module": "Student & Account",
       "title": "Student Achievements page loads",
       "status": "PASSED",
-      "duration_ms": 302.6,
+      "duration_ms": 239.1,
       "error": ""
     },
     {
@@ -103,7 +103,7 @@
       "module": "Student & Account",
       "title": "Student Analytics page loads",
       "status": "PASSED",
-      "duration_ms": 286.9,
+      "duration_ms": 310.7,
       "error": ""
     },
     {
@@ -111,7 +111,7 @@
       "module": "Student & Account",
       "title": "Account Profile page loads",
       "status": "PASSED",
-      "duration_ms": 336.0,
+      "duration_ms": 309.5,
       "error": ""
     },
     {
@@ -119,7 +119,7 @@
       "module": "Student & Account",
       "title": "Account Notifications page loads",
       "status": "PASSED",
-      "duration_ms": 731.8,
+      "duration_ms": 241.4,
       "error": ""
     },
     {
@@ -127,7 +127,7 @@
       "module": "Authentication",
       "title": "Instructor registration & redirect to /instructor",
       "status": "PASSED",
-      "duration_ms": 1866.6,
+      "duration_ms": 1510.8,
       "error": ""
     },
     {
@@ -135,7 +135,7 @@
       "module": "Instructor",
       "title": "Instructor Dashboard loads",
       "status": "PASSED",
-      "duration_ms": 307.8,
+      "duration_ms": 220.8,
       "error": ""
     },
     {
@@ -143,7 +143,7 @@
       "module": "Instructor",
       "title": "Instructor Quizzes list loads",
       "status": "PASSED",
-      "duration_ms": 286.2,
+      "duration_ms": 354.1,
       "error": ""
     },
     {
@@ -151,7 +151,7 @@
       "module": "Instructor",
       "title": "Instructor Quiz Builder loads",
       "status": "PASSED",
-      "duration_ms": 279.7,
+      "duration_ms": 288.2,
       "error": ""
     },
     {
@@ -159,7 +159,7 @@
       "module": "Instructor",
       "title": "Instructor Question Bank loads",
       "status": "PASSED",
-      "duration_ms": 268.5,
+      "duration_ms": 228.6,
       "error": ""
     },
     {
@@ -167,7 +167,7 @@
       "module": "Authentication",
       "title": "Forgot Password page renders email input",
       "status": "PASSED",
-      "duration_ms": 285.7,
+      "duration_ms": 226.4,
       "error": ""
     }
   ]
