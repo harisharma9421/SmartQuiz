@@ -29,7 +29,7 @@ async function parseResponse<T>(res: Response): Promise<T> {
   return json.data;
 }
 
-export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+async function fetchWithAuthRetry(path: string, init: RequestInit = {}): Promise<Response> {
   const { accessToken } = useAuthStore.getState();
   const headers = new Headers(init.headers);
   if (init.body && !headers.has('Content-Type')) {
@@ -46,7 +46,6 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
   });
 
   if (res.status === 401 && path !== '/auth/refresh' && path !== '/auth/login') {
-    // Attempt silent cookie-based refresh rotation once
     const refreshRes = await fetch(`${API_BASE}/auth/refresh`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -62,17 +61,29 @@ export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise
       if (refreshed.success) {
         useAuthStore.getState().setSession(refreshed.data.accessToken, refreshed.data.user);
         headers.set('Authorization', `Bearer ${refreshed.data.accessToken}`);
-        const retryRes = await fetch(`${API_BASE}${path}`, {
+        return fetch(`${API_BASE}${path}`, {
           ...init,
           headers,
           credentials: 'include',
         });
-        return parseResponse<T>(retryRes);
       }
     } else {
       useAuthStore.getState().clearSession();
     }
   }
 
+  return res;
+}
+
+export async function apiFetch<T>(path: string, init: RequestInit = {}): Promise<T> {
+  const res = await fetchWithAuthRetry(path, init);
   return parseResponse<T>(res);
+}
+
+export async function apiFetchText(path: string, init: RequestInit = {}): Promise<string> {
+  const res = await fetchWithAuthRetry(path, init);
+  if (!res.ok) {
+    throw new ApiClientError(res.status, 'EXPORT_FAILED', `Export failed (${res.status})`);
+  }
+  return res.text();
 }
