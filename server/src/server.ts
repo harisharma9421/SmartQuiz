@@ -16,9 +16,10 @@ import { createLiveSocketServer, type LiveRoomCoordinator } from './modules/sess
 import { PrismaSessionStore } from './modules/sessions/sessions.store.js';
 
 async function bootstrap() {
-  const redisClient = createRedisClient(env.REDIS_URL, false);
-  const pubClient = createRedisClient(env.REDIS_URL, false);
-  const subClient = createRedisClient(env.REDIS_URL, false);
+  const redisEnabled = Boolean(env.REDIS_URL);
+  const redisClient = redisEnabled ? createRedisClient(env.REDIS_URL, false) : null;
+  const pubClient = redisEnabled ? createRedisClient(env.REDIS_URL, false) : null;
+  const subClient = redisEnabled ? createRedisClient(env.REDIS_URL, false) : null;
 
   const sessionStore = new PrismaSessionStore(prisma);
   let coordinatorRef: LiveRoomCoordinator | null = null;
@@ -35,18 +36,19 @@ async function bootstrap() {
     adminStore: new PrismaAdminStore(prisma),
     getLiveCoordinator: () => coordinatorRef,
     checkPostgres: () => pingDatabase(prisma),
-    checkRedis: () => pingRedis(redisClient),
+    checkRedis: redisClient ? () => pingRedis(redisClient) : async () => true,
   });
 
   const httpServer = http.createServer(app);
-  const { io, coordinator } = await createLiveSocketServer(httpServer, sessionStore, {
-    pubClient,
-    subClient,
-  });
+  const { io, coordinator } = await createLiveSocketServer(
+    httpServer,
+    sessionStore,
+    pubClient && subClient ? { pubClient, subClient } : undefined,
+  );
   coordinatorRef = coordinator;
 
   httpServer.listen(env.PORT, () => {
-    logger.info({ port: env.PORT, env: env.NODE_ENV }, 'QuizPulse API server listening');
+    logger.info({ port: env.PORT, env: env.NODE_ENV, redisEnabled }, 'QuizPulse API server listening');
   });
 
   const shutdown = async (signal: string) => {
@@ -54,9 +56,9 @@ async function bootstrap() {
     io.close();
     httpServer.close(async () => {
       await prisma.$disconnect();
-      redisClient.disconnect();
-      pubClient.disconnect();
-      subClient.disconnect();
+      redisClient?.disconnect();
+      pubClient?.disconnect();
+      subClient?.disconnect();
       process.exit(0);
     });
   };

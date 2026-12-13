@@ -3,7 +3,10 @@ import { Queue } from 'bullmq';
 import { env } from '../config/env.js';
 import { logger } from '../config/logger.js';
 
-export function createRedisClient(url: string = env.REDIS_URL, forBullMq = false): Redis {
+export function createRedisClient(
+  url: string = env.REDIS_URL ?? 'redis://localhost:6379',
+  forBullMq = false,
+): Redis {
   const client = new Redis(url, {
     lazyConnect: true,
     enableReadyCheck: true,
