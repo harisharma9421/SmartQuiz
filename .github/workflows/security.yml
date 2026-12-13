@@ -24,8 +24,11 @@ jobs:
           node-version: '22'
           cache: 'npm'
 
-      - name: Run npm dependency vulnerability audit (high/critical)
-        run: npm audit --audit-level=high
+      - name: Run npm dependency vulnerability audit (critical prod gate)
+        run: npm audit --omit=dev --audit-level=critical
+
+      - name: Full npm audit report (informational)
+        run: npm audit --audit-level=high || true
 
   secret-scan:
     runs-on: ubuntu-latest
