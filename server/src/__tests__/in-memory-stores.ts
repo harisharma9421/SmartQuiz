@@ -18,6 +18,7 @@ import {
   type ActiveAttemptDto,
   type AttemptReviewDto,
   type AttemptSummaryDto,
+  type BulkImportBankInput,
   type CreateBankItemInput,
   type CreateQuestionInput,
   type CreateQuizInput,
@@ -497,8 +498,14 @@ export function createInMemoryTestDeps(overrides?: {
       quiz.questions = orderedIds.map((id, idx) => ({ ...byId.get(id)!, orderIndex: idx }));
       return quiz.questions;
     },
-    async listBankItems(ownerId: string, filters: { q?: string }) {
+    async listBankItems(
+      ownerId: string,
+      filters: { q?: string; categoryId?: string; difficulty?: Difficulty; type?: QuestionType },
+    ) {
       let list = [...bankItems.values()].filter((b) => b.ownerId === ownerId);
+      if (filters.categoryId) list = list.filter((b) => b.categoryId === filters.categoryId);
+      if (filters.difficulty) list = list.filter((b) => b.difficulty === filters.difficulty);
+      if (filters.type) list = list.filter((b) => b.type === filters.type);
       if (filters.q) list = list.filter((b) => b.prompt.toLowerCase().includes(filters.q!.toLowerCase()));
       return list;
     },
@@ -522,6 +529,33 @@ export function createInMemoryTestDeps(overrides?: {
       };
       bankItems.set(item.id, item);
       return item;
+    },
+    async bulkImportBankItems(ownerId: string, input: BulkImportBankInput) {
+      const created: QuestionBankItemDto[] = [];
+      for (let i = 0; i < input.items.length; i++) {
+        const entry = input.items[i]!;
+        const cat =
+          (entry.categoryId ? categories.find((c) => c.id === entry.categoryId) : undefined) ??
+          (entry.categorySlug ? categories.find((c) => c.slug === entry.categorySlug) : undefined) ??
+          (input.defaultCategoryId ? categories.find((c) => c.id === input.defaultCategoryId) : undefined);
+        if (!cat) {
+          throw Errors.validation(`Item #${i + 1} is missing a valid categoryId or categorySlug`);
+        }
+        const item = await this.createBankItem(ownerId, {
+          categoryId: cat.id,
+          type: entry.type,
+          difficulty: entry.difficulty,
+          prompt: entry.prompt,
+          explanation: entry.explanation,
+          mediaUrl: entry.mediaUrl,
+          points: entry.points,
+          timeLimitSec: entry.timeLimitSec,
+          tags: entry.tags,
+          options: entry.options,
+        });
+        created.push(item);
+      }
+      return created;
     },
     async updateBankItem(ownerId: string, itemId: string, input: CreateBankItemInput) {
       const existing = bankItems.get(itemId);
@@ -630,6 +664,8 @@ export function createInMemoryTestDeps(overrides?: {
     async listMyAttempts(userId: string): Promise<AttemptSummaryDto[]> {
       return [...attempts.values()]
         .filter((a) => a.userId === userId)
+        .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime())
+        .slice(0, 50)
         .map((a) => {
           const q = quizzes.get(a.quizId)!;
           const cat = categories.find((c) => c.id === q.categoryId) ?? categories[0]!;
@@ -915,14 +951,89 @@ export function createInMemoryTestDeps(overrides?: {
       const quiz = quizzes.get(quizId);
       if (!quiz) throw Errors.notFound('Quiz not found');
       if (principal.role !== 'ADMIN' && quiz.creatorId !== principal.id) throw Errors.forbidden();
+
+      const completed = [...attempts.values()]
+        .filter((a) => a.quizId === quizId && (a.status === 'SUBMITTED' || a.status === 'EXPIRED'))
+        .sort(
+          (a, b) =>
+            (b.submittedAt ?? b.startedAt).getTime() - (a.submittedAt ?? a.startedAt).getTime(),
+        );
+
+      const totalAttempts = completed.length;
+      const scorePcts = completed.map((a) => (a.maxScore > 0 ? (a.score / a.maxScore) * 100 : 0));
+      const averageScorePct =
+        totalAttempts > 0
+          ? Number((scorePcts.reduce((s, p) => s + p, 0) / totalAttempts).toFixed(1))
+          : 0;
+      const passRatePct =
+        totalAttempts > 0
+          ? Number(((completed.filter((a) => a.passed).length / totalAttempts) * 100).toFixed(1))
+          : 0;
+      const averageDurationSec =
+        totalAttempts > 0
+          ? Math.round(completed.reduce((s, a) => s + (a.durationSec ?? 0), 0) / totalAttempts)
+          : 0;
+
+      const scoreDistribution = [
+        { bucket: '0-39%', count: 0 },
+        { bucket: '40-59%', count: 0 },
+        { bucket: '60-79%', count: 0 },
+        { bucket: '80-100%', count: 0 },
+      ];
+      for (const pct of scorePcts) {
+        if (pct < 40) scoreDistribution[0]!.count += 1;
+        else if (pct < 60) scoreDistribution[1]!.count += 1;
+        else if (pct < 80) scoreDistribution[2]!.count += 1;
+        else scoreDistribution[3]!.count += 1;
+      }
+
+      const questionStats = quiz.questions.map((q) => {
+        let answered = 0;
+        let correct = 0;
+        let timeSum = 0;
+        for (const att of completed) {
+          const ans = att.answers.get(q.id);
+          if (ans) {
+            answered += 1;
+            if (ans.isCorrect) correct += 1;
+            timeSum += ans.timeSpentSec;
+          }
+        }
+        return {
+          questionId: q.id,
+          prompt: q.prompt,
+          answeredCount: answered,
+          correctRatePct: answered > 0 ? Number(((correct / answered) * 100).toFixed(1)) : 0,
+          avgTimeSpentSec: answered > 0 ? Math.round(timeSum / answered) : 0,
+        };
+      });
+
+      const recentAttempts = completed.slice(0, 10).map((a) => {
+        const u = users.get(a.userId);
+        return {
+          attemptId: a.id,
+          displayName: u?.displayName ?? 'Learner',
+          username: u?.username ?? 'learner',
+          scorePct: a.maxScore > 0 ? Number(((a.score / a.maxScore) * 100).toFixed(1)) : 0,
+          passed: a.passed,
+          durationSec: a.durationSec ?? 0,
+          submittedAt: (a.submittedAt ?? a.startedAt).toISOString(),
+        };
+      });
+
       return {
         quizId,
         quizTitle: quiz.title,
-        totalAttempts: 0,
-        averageScorePct: 0,
-        passRatePct: 0,
-        averageDurationSec: 0,
-        questionStats: [],
+        quizStatus: quiz.status,
+        difficulty: quiz.difficulty,
+        passingScorePct: quiz.passingScorePct,
+        totalAttempts,
+        averageScorePct,
+        passRatePct,
+        averageDurationSec,
+        scoreDistribution,
+        questionStats,
+        recentAttempts,
       };
     },
     async getAdminOverview(): Promise<AdminOverviewAnalyticsDto> {

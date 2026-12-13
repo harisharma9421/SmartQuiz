@@ -112,7 +112,10 @@ export class PrismaGamificationStore implements GamificationStore {
     const sevenDaysAgo = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
     const grouped = await this.prisma.xpTransaction.groupBy({
       by: ['userId'],
-      where: { createdAt: { gte: sevenDaysAgo } },
+      where: {
+        createdAt: { gte: sevenDaysAgo },
+        user: { status: 'ACTIVE' },
+      },
       _sum: { amount: true },
       orderBy: { _sum: { amount: 'desc' } },
       take: limit,

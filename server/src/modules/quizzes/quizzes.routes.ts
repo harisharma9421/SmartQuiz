@@ -1,13 +1,19 @@
 import { Router, type RequestHandler } from 'express';
 import {
+  bulkImportBankSchema,
   createBankItemSchema,
   createQuestionSchema,
   createQuizSchema,
+  Difficulties,
   importBankQuestionsSchema,
+  QuestionTypes,
   quizListQuerySchema,
   reorderQuestionsSchema,
   updateQuestionSchema,
   updateQuizSchema,
+  type Difficulty,
+  type QuestionBankItemDto,
+  type QuestionType,
 } from '../../shared/index.js';
 import { Errors } from '../../lib/errors.js';
 import { asyncHandler, sendSuccess } from '../../lib/http.js';
@@ -251,7 +257,118 @@ export function createQuizzesRouter(
     }),
   );
 
+  router.get(
+    '/:quizId/export',
+    authenticate,
+    requireRoles('INSTRUCTOR', 'ADMIN'),
+    asyncHandler(async (req, res) => {
+      const quiz = await store.findQuizById(String(req.params.quizId));
+      if (!quiz) throw Errors.notFound('Quiz not found');
+      assertOwnerOrAdmin(req.user, quiz.creator.id);
+      const questions = await store.listQuizQuestions(quiz.id);
+      return sendSuccess(res, {
+        exportedAt: new Date().toISOString(),
+        quiz: {
+          id: quiz.id,
+          title: quiz.title,
+          description: quiz.description,
+          category: quiz.category,
+          difficulty: quiz.difficulty,
+          status: quiz.status,
+          timeLimitSec: quiz.timeLimitSec,
+          defaultQuestionTimeSec: quiz.defaultQuestionTimeSec,
+          passingScorePct: quiz.passingScorePct,
+          shuffleQuestions: quiz.shuffleQuestions,
+          shuffleOptions: quiz.shuffleOptions,
+          showExplanations: quiz.showExplanations,
+          tags: quiz.tags,
+        },
+        questions: questions.map((q) => ({
+          type: q.type,
+          prompt: q.prompt,
+          explanation: q.explanation,
+          mediaUrl: q.mediaUrl,
+          points: q.points,
+          timeLimitSec: q.timeLimitSec,
+          options: q.options.map((o) => ({
+            label: o.label,
+            isCorrect: o.isCorrect,
+          })),
+        })),
+      });
+    }),
+  );
+
   return router;
+}
+
+function escapeCsvCell(value: string | number | null | undefined): string {
+  const str = value === null || value === undefined ? '' : String(value);
+  if (/[",\r\n]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+function bankItemsToCsv(items: QuestionBankItemDto[]): string {
+  const headers = [
+    'prompt',
+    'type',
+    'difficulty',
+    'categoryName',
+    'points',
+    'timeLimitSec',
+    'explanation',
+    'tags',
+    'optionA',
+    'optionB',
+    'optionC',
+    'optionD',
+    'correctOptions',
+  ];
+  const lines = [headers.join(',')];
+  for (const item of items) {
+    const correctLetters = item.options
+      .map((o, idx) => (o.isCorrect ? String.fromCharCode(65 + idx) : null))
+      .filter((x): x is string => Boolean(x))
+      .join('|');
+    const row = [
+      item.prompt,
+      item.type,
+      item.difficulty,
+      item.categoryName,
+      item.defaultPoints,
+      item.defaultTimeLimitSec,
+      item.explanation ?? '',
+      item.tags.join('|'),
+      item.options[0]?.label ?? '',
+      item.options[1]?.label ?? '',
+      item.options[2]?.label ?? '',
+      item.options[3]?.label ?? '',
+      correctLetters,
+    ].map(escapeCsvCell);
+    lines.push(row.join(','));
+  }
+  return lines.join('\r\n');
+}
+
+function parseBankFilters(query: Record<string, unknown>) {
+  const difficultyRaw = typeof query.difficulty === 'string' ? query.difficulty : undefined;
+  const typeRaw = typeof query.type === 'string' ? query.type : undefined;
+  const difficulty =
+    difficultyRaw && (Difficulties as readonly string[]).includes(difficultyRaw)
+      ? (difficultyRaw as Difficulty)
+      : undefined;
+  const type =
+    typeRaw && (QuestionTypes as readonly string[]).includes(typeRaw)
+      ? (typeRaw as QuestionType)
+      : undefined;
+  return {
+    q: typeof query.q === 'string' ? query.q : undefined,
+    categoryId: typeof query.categoryId === 'string' ? query.categoryId : undefined,
+    difficulty,
+    type,
+  };
 }
 
 export function createQuestionBankRouter(store: QuizStore, authenticate: RequestHandler): Router {
@@ -261,11 +378,54 @@ export function createQuestionBankRouter(store: QuizStore, authenticate: Request
   router.get(
     '/',
     asyncHandler(async (req, res) => {
-      const items = await store.listBankItems(req.user!.id, {
-        q: typeof req.query.q === 'string' ? req.query.q : undefined,
-        categoryId: typeof req.query.categoryId === 'string' ? req.query.categoryId : undefined,
-      });
+      const items = await store.listBankItems(
+        req.user!.id,
+        parseBankFilters(req.query as Record<string, unknown>),
+      );
       return sendSuccess(res, items);
+    }),
+  );
+
+  router.get(
+    '/export',
+    asyncHandler(async (req, res) => {
+      const items = await store.listBankItems(
+        req.user!.id,
+        parseBankFilters(req.query as Record<string, unknown>),
+      );
+      const format = String(req.query.format ?? 'json').toLowerCase();
+      if (format === 'csv') {
+        const csv = bankItemsToCsv(items);
+        res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+        res.setHeader('Content-Disposition', 'attachment; filename="quizpulse-question-bank.csv"');
+        return res.status(200).send(csv);
+      }
+      return sendSuccess(res, {
+        exportedAt: new Date().toISOString(),
+        count: items.length,
+        items: items.map((item) => ({
+          categoryId: item.categoryId,
+          categoryName: item.categoryName,
+          type: item.type,
+          difficulty: item.difficulty,
+          prompt: item.prompt,
+          explanation: item.explanation,
+          mediaUrl: item.mediaUrl,
+          points: item.defaultPoints,
+          timeLimitSec: item.defaultTimeLimitSec,
+          tags: item.tags,
+          options: item.options.map((o) => ({ label: o.label, isCorrect: o.isCorrect })),
+        })),
+      });
+    }),
+  );
+
+  router.post(
+    '/import',
+    validateBody(bulkImportBankSchema),
+    asyncHandler(async (req, res) => {
+      const created = await store.bulkImportBankItems(req.user!.id, req.body);
+      return sendSuccess(res, { importedCount: created.length, items: created }, 201);
     }),
   );
 

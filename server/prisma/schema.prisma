@@ -120,6 +120,7 @@ model User {
 
   @@index([role, status])
   @@index([totalXp(sort: Desc)])
+  @@index([status, totalXp(sort: Desc), createdAt(sort: Asc)])
   @@map("users")
 }
 
@@ -204,7 +205,9 @@ model Quiz {
   reports      ContentReport[] @relation("ReportTargetQuiz")
 
   @@index([status, isPublic, categoryId])
+  @@index([status, isPublic, publishedAt(sort: Desc)])
   @@index([creatorId, status])
+  @@index([creatorId, status, updatedAt(sort: Desc)])
   @@map("quizzes")
 }
 
@@ -306,7 +309,11 @@ model Attempt {
   answers AttemptAnswer[]
 
   @@index([userId, quizId, status])
+  @@index([userId, quizId, status, startedAt(sort: Desc)])
+  @@index([userId, startedAt(sort: Desc)])
+  @@index([userId, status, submittedAt(sort: Desc)])
   @@index([quizId, submittedAt(sort: Desc)])
+  @@index([quizId, status, submittedAt(sort: Desc)])
   @@map("attempts")
 }
 
@@ -324,6 +331,7 @@ model AttemptAnswer {
   question Question @relation(fields: [questionId], references: [id], onDelete: Restrict)
 
   @@unique([attemptId, questionId])
+  @@index([questionId, isCorrect])
   @@map("attempt_answers")
 }
 
@@ -405,6 +413,7 @@ model XpTransaction {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId, createdAt(sort: Desc)])
+  @@index([createdAt(sort: Desc), userId])
   @@map("xp_transactions")
 }
 

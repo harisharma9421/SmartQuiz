@@ -217,8 +217,27 @@ export class PrismaAttemptStore implements AttemptStore {
   async listMyAttempts(userId: string): Promise<AttemptSummaryDto[]> {
     const rows = await this.prisma.attempt.findMany({
       where: { userId },
-      include: {
-        quiz: { include: { category: { select: { name: true } } } },
+      select: {
+        id: true,
+        quizId: true,
+        status: true,
+        score: true,
+        maxScore: true,
+        correctCount: true,
+        totalQuestions: true,
+        accuracyPct: true,
+        passed: true,
+        xpAwarded: true,
+        startedAt: true,
+        expiresAt: true,
+        submittedAt: true,
+        durationSec: true,
+        quiz: {
+          select: {
+            title: true,
+            category: { select: { name: true } },
+          },
+        },
       },
       orderBy: { startedAt: 'desc' },
       take: 50,
