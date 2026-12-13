@@ -20,11 +20,13 @@ export function ProtectedRoute({ allowedRoles }: ProtectedRouteProps) {
 
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     const home =
-      user.role === 'ADMIN'
-        ? '/admin'
-        : user.role === 'INSTRUCTOR'
-          ? '/instructor'
-          : '/dashboard';
+      user.role === 'SUPER_ADMIN'
+        ? '/super-admin'
+        : user.role === 'ADMIN'
+          ? '/admin'
+          : user.role === 'INSTRUCTOR'
+            ? '/instructor'
+            : '/dashboard';
     return <Navigate to={home} replace />;
   }
 

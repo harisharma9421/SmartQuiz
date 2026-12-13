@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useNavigate } from 'react-router-dom';
-import { Zap } from 'lucide-react';
+import { Eye, EyeOff, Zap } from 'lucide-react';
 import { loginSchema, type AuthTokenResponseDto, type LoginInput } from '@quizpulse/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -17,6 +17,7 @@ export function LoginPage() {
   const setSession = useAuthStore((s) => s.setSession);
   const [serverError, setServerError] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
@@ -37,11 +38,13 @@ export function LoginPage() {
       setSession(data.accessToken, data.user);
       setSuccessMessage('Logged in successfully! Redirecting...');
       const target =
-        data.user.role === 'ADMIN'
-          ? '/admin'
-          : data.user.role === 'INSTRUCTOR'
-            ? '/instructor'
-            : '/dashboard';
+        data.user.role === 'SUPER_ADMIN'
+          ? '/super-admin'
+          : data.user.role === 'ADMIN'
+            ? '/admin'
+            : data.user.role === 'INSTRUCTOR'
+              ? '/instructor'
+              : '/dashboard';
       setTimeout(() => navigate(target, { replace: true }), 450);
     } catch (err) {
       setServerError(
@@ -89,7 +92,23 @@ export function LoginPage() {
               <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-on-surface">
                 Password
               </label>
-              <Input id="password" type="password" placeholder="••••••••" {...register('password')} />
+              <div className="relative">
+                <Input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  placeholder="••••••••"
+                  className="pr-10"
+                  {...register('password')}
+                />
+                <button
+                  type="button"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  onClick={() => setShowPassword((v) => !v)}
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
+                >
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                </button>
+              </div>
               {errors.password && (
                 <p className="mt-1 text-xs text-error">{errors.password.message}</p>
               )}

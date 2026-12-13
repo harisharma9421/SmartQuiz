@@ -97,10 +97,18 @@ describe('QuizPulse API Foundation, Auth Rotation & RBAC', () => {
       password: 'Password123',
       role: 'INSTRUCTOR',
     });
+    expect(reg.status).toBe(201);
+    expect(reg.body.data.pendingApproval).toBe(true);
+
+    deps.authRepo.setUserStatus(reg.body.data.user.id, 'APPROVED');
+    const instLogin = await request(app).post('/api/v1/auth/login').send({
+      emailOrUsername: 'inst_1',
+      password: 'Password123',
+    });
 
     const forbidden = await request(app)
       .post('/api/v1/admin/categories')
-      .set('Authorization', `Bearer ${reg.body.data.accessToken}`)
+      .set('Authorization', `Bearer ${instLogin.body.data.accessToken}`)
       .send({ name: 'Physics' });
     expect(forbidden.status).toBe(403);
 

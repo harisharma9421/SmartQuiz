@@ -25,7 +25,12 @@ describe('Instructor Tools, Question Bank Import/Export, Quiz Analytics & Leader
       role: 'INSTRUCTOR',
     });
     expect(instReg.status).toBe(201);
-    const token = instReg.body.data.accessToken as string;
+    deps.authRepo.setUserStatus(instReg.body.data.user.id, 'APPROVED');
+    const instLogin = await request(app).post('/api/v1/auth/login').send({
+      emailOrUsername: 'vedant_inst',
+      password: 'Password123',
+    });
+    const token = instLogin.body.data.accessToken as string;
 
     // 1. Bulk import sample dataset resolving both categorySlug and defaultCategoryId
     const importRes = await request(app)
@@ -166,7 +171,12 @@ describe('Instructor Tools, Question Bank Import/Export, Quiz Analytics & Leader
       password: 'Password123',
       role: 'INSTRUCTOR',
     });
-    const instToken = instReg.body.data.accessToken as string;
+    deps.authRepo.setUserStatus(instReg.body.data.user.id, 'APPROVED');
+    const instLogin = await request(app).post('/api/v1/auth/login').send({
+      emailOrUsername: 'elena_prof',
+      password: 'Password123',
+    });
+    const instToken = instLogin.body.data.accessToken as string;
 
     const stu1Reg = await request(app).post('/api/v1/auth/register').send({
       email: 'stu1@quizpulse.dev',

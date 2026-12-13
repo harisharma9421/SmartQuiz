@@ -11,10 +11,14 @@ enum Role {
   STUDENT
   INSTRUCTOR
   ADMIN
+  SUPER_ADMIN
 }
 
 enum UserStatus {
   ACTIVE
+  PENDING
+  APPROVED
+  REJECTED
   SUSPENDED
 }
 
@@ -98,6 +102,10 @@ model User {
   preferences     Json       @default("{}")
   totalXp      Int        @default(0)
   level        Int        @default(1)
+  approvedById String?    @db.Uuid
+  approvedAt   DateTime?  @db.Timestamptz
+  rejectedAt   DateTime?  @db.Timestamptz
+  statusReason String?    @db.VarChar(500)
   lastLoginAt  DateTime?  @db.Timestamptz
   createdAt    DateTime   @default(now()) @db.Timestamptz
   updatedAt    DateTime   @updatedAt @db.Timestamptz

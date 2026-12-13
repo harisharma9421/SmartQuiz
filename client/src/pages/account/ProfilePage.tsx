@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useMutation } from '@tanstack/react-query';
 import {
   Camera,
@@ -79,6 +80,7 @@ function evaluatePasswordStrength(pw: string): { score: number; label: string } 
 }
 
 export function ProfilePage() {
+  const navigate = useNavigate();
   const { user, setUser } = useAuthStore();
   const { mode: themeMode, setMode: setThemeMode } = useThemeStore();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -106,14 +108,6 @@ export function ProfilePage() {
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [avatarMsg, setAvatarMsg] = useState<string | null>(null);
   const [avatarError, setAvatarError] = useState<string | null>(null);
-
-  const [currentPassword, setCurrentPassword] = useState('');
-  const [newPassword, setNewPassword] = useState('');
-  const [confirmPassword, setConfirmPassword] = useState('');
-  const [showCurrentPw, setShowCurrentPw] = useState(false);
-  const [showNewPw, setShowNewPw] = useState(false);
-  const [passwordMsg, setPasswordMsg] = useState<string | null>(null);
-  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
     if (!user) return;
@@ -179,29 +173,6 @@ export function ProfilePage() {
         if (sug.length > 0) setUsernameSuggestions(sug);
       }
       setProfileError((err as Error).message);
-    },
-  });
-
-  const passwordMutation = useMutation({
-    mutationFn: () => {
-      if (newPassword !== confirmPassword) {
-        throw new Error('New password and confirmation do not match.');
-      }
-      return apiFetch('/users/me/password', {
-        method: 'PATCH',
-        body: JSON.stringify({ currentPassword, newPassword }),
-      });
-    },
-    onSuccess: () => {
-      setCurrentPassword('');
-      setNewPassword('');
-      setConfirmPassword('');
-      setPasswordError(null);
-      setPasswordMsg('Password updated and old sessions revoked cleanly.');
-    },
-    onError: (err) => {
-      setPasswordMsg(null);
-      setPasswordError((err as Error).message);
     },
   });
 
@@ -319,7 +290,6 @@ export function ProfilePage() {
     .toUpperCase();
 
   const levelInfo = getLevelProgress(user?.totalXp ?? 0);
-  const pwStrength = evaluatePasswordStrength(newPassword);
 
   return (
     <AppShell>
@@ -694,6 +664,34 @@ export function ProfilePage() {
 
           {/* Right Rail: Theme & Preferences + Security */}
           <div className="space-y-6">
+            {(user?.role === 'ADMIN' || user?.role === 'SUPER_ADMIN') && (
+              <Card className="rounded-2xl border border-primary/30 bg-surface-container-lowest shadow-sm">
+                <CardHeader>
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-2">
+                      <ShieldCheck className="h-5 w-5 text-primary" />
+                      <CardTitle>Admin &amp; Governance</CardTitle>
+                    </div>
+                    <Badge>{user.role}</Badge>
+                  </div>
+                </CardHeader>
+                <CardContent className="space-y-3 text-sm text-on-surface-variant">
+                  <p>
+                    You have elevated platform privileges for instructor approvals, content moderation, and audit logs.
+                  </p>
+                  <div className="flex flex-col gap-2 pt-1">
+                    {user.role === 'SUPER_ADMIN' && (
+                      <Button type="button" className="w-full" onClick={() => navigate('/super-admin')}>
+                        Open Super Admin Console
+                      </Button>
+                    )}
+                    <Button type="button" variant="outline" className="w-full" onClick={() => navigate('/admin')}>
+                      Open Moderation &amp; Ops
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            )}
             <Card className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest shadow-sm">
               <CardHeader>
                 <div className="flex items-center gap-2">
@@ -752,108 +750,6 @@ export function ProfilePage() {
                     className="h-4 w-4 accent-primary"
                   />
                 </label>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-2xl border border-outline-variant/60 bg-surface-container-lowest shadow-sm">
-              <CardHeader>
-                <div className="flex items-center gap-2">
-                  <ShieldCheck className="h-5 w-5 text-primary" />
-                  <CardTitle>Change Password</CardTitle>
-                </div>
-              </CardHeader>
-              <CardContent className="space-y-3.5">
-                {passwordMsg && <Alert variant="success">{passwordMsg}</Alert>}
-                {passwordError && <Alert variant="error">{passwordError}</Alert>}
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
-                    Current Password
-                  </label>
-                  <div className="relative">
-                    <Input
-                      type={showCurrentPw ? 'text' : 'password'}
-                      value={currentPassword}
-                      onChange={(e) => setCurrentPassword(e.target.value)}
-                      className="pr-10"
-                    />
-                    <button
-                      type="button"
-                      aria-label={showCurrentPw ? 'Hide current password' : 'Show current password'}
-                      onClick={() => setShowCurrentPw((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
-                    >
-                      {showCurrentPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
-                    New Password
-                  </label>
-                  <div className="relative">
-                    <Input
-                      type={showNewPw ? 'text' : 'password'}
-                      value={newPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      className="pr-10"
-                    />
-                    <button
-                      type="button"
-                      aria-label={showNewPw ? 'Hide new password' : 'Show new password'}
-                      onClick={() => setShowNewPw((v) => !v)}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
-                    >
-                      {showNewPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                    </button>
-                  </div>
-
-                  {newPassword && (
-                    <div className="mt-2 space-y-1">
-                      <div className="flex justify-between text-[11px] font-semibold text-on-surface-variant">
-                        <span>Password Strength</span>
-                        <span>{pwStrength.label}</span>
-                      </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
-                        <div
-                          className={`h-full transition-all ${
-                            pwStrength.score >= 100
-                              ? 'bg-emerald-500'
-                              : pwStrength.score >= 50
-                                ? 'bg-amber-500'
-                                : 'bg-red-500'
-                          }`}
-                          style={{ width: `${pwStrength.score}%` }}
-                        />
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <div>
-                  <label className="mb-1 block text-xs font-bold uppercase text-on-surface-variant">
-                    Confirm New Password
-                  </label>
-                  <Input
-                    type="password"
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                  />
-                </div>
-
-                <Button
-                  type="button"
-                  variant="outline"
-                  className="w-full"
-                  onClick={() => passwordMutation.mutate()}
-                  disabled={
-                    passwordMutation.isPending || !currentPassword || !newPassword || !confirmPassword
-                  }
-                >
-                  <KeyRound className="h-4 w-4" />
-                  Update Password
-                </Button>
               </CardContent>
             </Card>
           </div>

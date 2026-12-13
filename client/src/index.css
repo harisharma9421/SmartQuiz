@@ -137,7 +137,7 @@
 }
 
 body {
-  font-family: 'DM Sans', system-ui, -apple-system, sans-serif;
+  font-family: 'Roboto', system-ui, -apple-system, sans-serif;
   background-color: rgb(var(--qp-background));
   color: rgb(var(--qp-on-surface));
 }
@@ -146,7 +146,7 @@ h1,
 h2,
 h3,
 h4 {
-  font-family: 'Space Grotesk', system-ui, -apple-system, sans-serif;
+  font-family: 'Roboto', system-ui, -apple-system, sans-serif;
   letter-spacing: -0.02em;
 }
 

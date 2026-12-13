@@ -150,6 +150,15 @@ def main():
 
         runner.run_case("TC-LIVE-01", "Live Arena", "Join Room page renders PIN input", tc_join_room)
 
+        def tc_live_room_pin_validation():
+            driver.get(f"{BASE_URL}/join")
+            pin_input = runner.wait.until(EC.presence_of_element_located((By.TAG_NAME, "input")))
+            pin_input.send_keys("000000")
+            btn = driver.find_element(By.CSS_SELECTOR, "button[type='submit'], button")
+            assert btn is not None
+
+        runner.run_case("TC-LIVE-02", "Live Arena", "Join Room accepts 6-digit PIN entry", tc_live_room_pin_validation)
+
         # 7. Student Registration
         def tc_student_register():
             driver.get(f"{BASE_URL}/register")

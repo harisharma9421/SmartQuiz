@@ -26,9 +26,22 @@ describe('Security Audit: Rate Limiting, Zod Input Validation & RBAC Boundaries'
       password: 'Password123',
     });
     expect(res.status).toBe(201);
+    const userId = res.body.data.user.id as string;
+    if (res.body.data.pendingApproval) {
+      deps.authRepo.setUserStatus(userId, 'APPROVED');
+      const login = await request(app).post('/api/v1/auth/login').send({
+        emailOrUsername: input.username,
+        password: 'Password123',
+      });
+      expect(login.status).toBe(200);
+      return {
+        token: login.body.data.accessToken as string,
+        userId,
+      };
+    }
     return {
       token: res.body.data.accessToken as string,
-      userId: res.body.data.user.id as string,
+      userId,
     };
   }
 
@@ -36,6 +49,7 @@ describe('Security Audit: Rate Limiting, Zod Input Validation & RBAC Boundaries'
     const user = await deps.authRepo.findUserByUsername(username);
     expect(user).toBeTruthy();
     user!.role = 'ADMIN';
+    user!.status = 'ACTIVE';
     const login = await request(app).post('/api/v1/auth/login').send({
       emailOrUsername: username,
       password: 'Password123',

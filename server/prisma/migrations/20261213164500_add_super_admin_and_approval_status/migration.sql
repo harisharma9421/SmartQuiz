@@ -1,0 +1,12 @@
+-- Non-destructive migration: add SUPER_ADMIN role, instructor approval statuses, and approval metadata
+ALTER TYPE "Role" ADD VALUE IF NOT EXISTS 'SUPER_ADMIN';
+
+ALTER TYPE "UserStatus" ADD VALUE IF NOT EXISTS 'PENDING';
+ALTER TYPE "UserStatus" ADD VALUE IF NOT EXISTS 'APPROVED';
+ALTER TYPE "UserStatus" ADD VALUE IF NOT EXISTS 'REJECTED';
+
+ALTER TABLE "users"
+  ADD COLUMN IF NOT EXISTS "approvedById" UUID,
+  ADD COLUMN IF NOT EXISTS "approvedAt" TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS "rejectedAt" TIMESTAMPTZ,
+  ADD COLUMN IF NOT EXISTS "statusReason" VARCHAR(500);

@@ -1,0 +1,60 @@
+name: Database CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  database-migration-check:
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: quizpulse_ci
+          POSTGRES_PASSWORD: quizpulse_ci_password
+          POSTGRES_DB: quizpulse_ci
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd="pg_isready -U quizpulse_ci -d quizpulse_ci"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=5
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Validate Prisma Schema
+        env:
+          DATABASE_URL: postgresql://quizpulse_ci:quizpulse_ci_password@localhost:5432/quizpulse_ci?schema=public
+        run: npx prisma validate --schema server/prisma/schema.prisma
+
+      - name: Apply Versioned Migrations Against Isolated Test DB
+        env:
+          DATABASE_URL: postgresql://quizpulse_ci:quizpulse_ci_password@localhost:5432/quizpulse_ci?schema=public
+        run: npm run prisma:migrate:deploy
+
+      - name: Verify Seed Script Against Isolated Test DB
+        env:
+          DATABASE_URL: postgresql://quizpulse_ci:quizpulse_ci_password@localhost:5432/quizpulse_ci?schema=public
+          SUPER_ADMIN_EMAIL: ci_superadmin@quizpulse.dev
+          SUPER_ADMIN_PASSWORD: CiSuperAdminPassword123!
+        run: npm run prisma:seed

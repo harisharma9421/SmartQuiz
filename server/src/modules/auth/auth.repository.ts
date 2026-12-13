@@ -46,18 +46,20 @@ export interface AuthRepository {
   findUserByUsername(username: string): Promise<UserRecord | null>;
   listUsernames(): Promise<string[]>;
   findExistingUsernames(usernames: string[]): Promise<string[]>;
-  findUserStatusById(id: string): Promise<'ACTIVE' | 'SUSPENDED' | null>;
+  findUserStatusById(id: string): Promise<'ACTIVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | null>;
   createUser(input: {
     email: string;
     username: string;
     displayName: string;
     passwordHash: string;
     role: 'STUDENT' | 'INSTRUCTOR';
+    status?: 'ACTIVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
   }): Promise<UserRecord>;
   updateLastLogin(userId: string, at: Date): Promise<void>;
   updateProfile(
     userId: string,
     input: {
+      email?: string;
       username?: string;
       displayName?: string;
       country?: string | null;
@@ -211,7 +213,7 @@ export class PrismaAuthRepository implements AuthRepository {
     return rows.map((r) => r.username);
   }
 
-  async findUserStatusById(id: string): Promise<'ACTIVE' | 'SUSPENDED' | null> {
+  async findUserStatusById(id: string): Promise<'ACTIVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | null> {
     const row = await this.prisma.user.findUnique({
       where: { id },
       select: { status: true },
@@ -225,6 +227,7 @@ export class PrismaAuthRepository implements AuthRepository {
     displayName: string;
     passwordHash: string;
     role: 'STUDENT' | 'INSTRUCTOR';
+    status?: 'ACTIVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
   }): Promise<UserRecord> {
     const created = await this.prisma.$transaction(async (tx) => {
       const user = await tx.user.create({
@@ -234,7 +237,7 @@ export class PrismaAuthRepository implements AuthRepository {
           displayName: input.displayName,
           passwordHash: input.passwordHash,
           role: input.role,
-          status: 'ACTIVE',
+          status: input.status ?? 'ACTIVE',
         },
       });
       await tx.userStreak.create({
@@ -252,6 +255,7 @@ export class PrismaAuthRepository implements AuthRepository {
   async updateProfile(
     userId: string,
     input: {
+      email?: string;
       username?: string;
       displayName?: string;
       country?: string | null;
@@ -267,6 +271,7 @@ export class PrismaAuthRepository implements AuthRepository {
     const updated = await this.prisma.user.update({
       where: { id: userId },
       data: {
+        ...(input.email !== undefined ? { email: input.email } : {}),
         ...(input.username !== undefined ? { username: input.username } : {}),
         ...(input.displayName !== undefined ? { displayName: input.displayName } : {}),
         ...(input.country !== undefined ? { country: input.country } : {}),

@@ -1,0 +1,147 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: quizpulse-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-quizpulse}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-quizpulse_dev_password}
+      POSTGRES_DB: ${POSTGRES_DB:-quizpulse}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-quizpulse} -d ${POSTGRES_DB:-quizpulse}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quizpulse_internal
+
+  redis:
+    image: redis:7-alpine
+    container_name: quizpulse-redis
+    restart: unless-stopped
+    volumes:
+      - redisdata:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - quizpulse_internal
+
+  # ---- Production Services (default profile) ----
+  backend:
+    build:
+      context: .
+      dockerfile: server/Dockerfile
+    container_name: quizpulse-backend
+    restart: unless-stopped
+    profiles: ["prod"]
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: ${DATABASE_URL:-postgresql://quizpulse:quizpulse_dev_password@postgres:5432/quizpulse?schema=public}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:?JWT_ACCESS_SECRET must be set}
+      JWT_ACCESS_EXPIRES_IN: ${JWT_ACCESS_EXPIRES_IN:-15m}
+      REFRESH_TOKEN_TTL_DAYS: ${REFRESH_TOKEN_TTL_DAYS:-7}
+      COOKIE_SECURE: ${COOKIE_SECURE:-true}
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASS: ${EMAIL_PASS:-}
+      SMTP_HOST: ${SMTP_HOST:-smtp.gmail.com}
+      SMTP_PORT: ${SMTP_PORT:-587}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
+      CLOUDINARY_CLOUD_NAME: ${CLOUDINARY_CLOUD_NAME:-}
+      CLOUDINARY_API_KEY: ${CLOUDINARY_API_KEY:-}
+      CLOUDINARY_API_SECRET: ${CLOUDINARY_API_SECRET:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/v1/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+    networks:
+      - quizpulse_internal
+
+  frontend:
+    build:
+      context: .
+      dockerfile: client/Dockerfile
+      args:
+        VITE_API_URL: /api/v1
+    container_name: quizpulse-frontend
+    restart: unless-stopped
+    profiles: ["prod"]
+    ports:
+      - "${FRONTEND_PORT:-8080}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - quizpulse_internal
+
+  # ---- Development Services (hot reload) ----
+  backend-dev:
+    image: node:22-alpine
+    container_name: quizpulse-backend-dev
+    profiles: ["dev"]
+    working_dir: /app
+    command: sh -c "npm install && npm run prisma:generate && npm run prisma:migrate:deploy && npm run dev:server"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "4000:4000"
+    environment:
+      NODE_ENV: development
+      PORT: 4000
+      DATABASE_URL: postgresql://${POSTGRES_USER:-quizpulse}:${POSTGRES_PASSWORD:-quizpulse_dev_password}@postgres:5432/${POSTGRES_DB:-quizpulse}?schema=public
+      REDIS_URL: redis://redis:6379
+      CORS_ORIGIN: http://localhost:5173
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-quizpulse-local-dev-jwt-secret-min-32-chars}
+      COOKIE_SECURE: "false"
+      EMAIL_USER: ${EMAIL_USER:-}
+      EMAIL_PASS: ${EMAIL_PASS:-}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - quizpulse_internal
+
+  frontend-dev:
+    image: node:22-alpine
+    container_name: quizpulse-frontend-dev
+    profiles: ["dev"]
+    working_dir: /app
+    command: sh -c "npm install && npm run dev:client -- --host 0.0.0.0"
+    volumes:
+      - .:/app
+      - /app/node_modules
+    ports:
+      - "5173:5173"
+    environment:
+      VITE_API_URL: http://localhost:4000/api/v1
+    depends_on:
+      - backend-dev
+    networks:
+      - quizpulse_internal
+
+volumes:
+  pgdata:
+  redisdata:
+
+networks:
+  quizpulse_internal:
+    driver: bridge

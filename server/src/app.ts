@@ -6,6 +6,7 @@ import rateLimit from 'express-rate-limit';
 import helmet from 'helmet';
 import pinoHttp from 'pino-http';
 import swaggerUi from 'swagger-ui-express';
+import { createSuperAdminRouter } from './modules/admin/super-admin.routes.js';
 import { env } from './config/env.js';
 import { logger } from './config/logger.js';
 import { openApiSpec } from './config/swagger.js';
@@ -187,6 +188,7 @@ export function createApp(deps: AppDependencies): Express {
   app.use('/api/v1/notifications', createNotificationsRouter(deps.notificationStore, authenticate));
   app.use('/api/v1/reports', createReportsRouter(deps.adminStore, authenticate));
   app.use('/api/v1/admin', createAdminRouter(deps.adminStore, authenticate));
+  app.use('/api/v1/super-admin', createSuperAdminRouter(authenticate));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

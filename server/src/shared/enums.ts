@@ -1,7 +1,7 @@
-export const Roles = ['STUDENT', 'INSTRUCTOR', 'ADMIN'] as const;
+export const Roles = ['STUDENT', 'INSTRUCTOR', 'ADMIN', 'SUPER_ADMIN'] as const;
 export type Role = (typeof Roles)[number];
 
-export const UserStatuses = ['ACTIVE', 'SUSPENDED'] as const;
+export const UserStatuses = ['ACTIVE', 'PENDING', 'APPROVED', 'REJECTED', 'SUSPENDED'] as const;
 export type UserStatus = (typeof UserStatuses)[number];
 
 export const Difficulties = ['EASY', 'MEDIUM', 'HARD'] as const;

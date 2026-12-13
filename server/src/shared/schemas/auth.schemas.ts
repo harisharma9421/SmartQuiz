@@ -56,6 +56,7 @@ export const resetPasswordSchema = z.object({
 
 export const updateProfileSchema = z.object({
   displayName: z.string().trim().min(2, 'Full name must be at least 2 characters').max(100).optional(),
+  email: z.string().trim().toLowerCase().email('Invalid email address').max(255).optional(),
   username: usernameSchema.optional(),
   country: z.string().trim().min(2, 'Country must be at least 2 characters').max(80).nullable().optional(),
   age: z

@@ -11,10 +11,12 @@
     "dev:server": "npm run dev --workspace=@quizpulse/server",
     "dev:client": "npm run dev --workspace=@quizpulse/client",
     "build": "npm run build --workspace=@quizpulse/server && npm run build --workspace=@quizpulse/client",
+    "lint": "npm run lint --workspace=@quizpulse/server && npm run lint --workspace=@quizpulse/client",
     "typecheck": "npm run typecheck --workspace=@quizpulse/server && npm run typecheck --workspace=@quizpulse/client",
     "test": "npm run test --workspace=@quizpulse/server && npm run test --workspace=@quizpulse/client",
     "prisma:generate": "npm run prisma:generate --workspace=@quizpulse/server",
     "prisma:migrate": "npm run prisma:migrate --workspace=@quizpulse/server",
+    "prisma:migrate:deploy": "npm run prisma:migrate:deploy --workspace=@quizpulse/server",
     "prisma:seed": "npm run prisma:seed --workspace=@quizpulse/server"
   },
   "engines": {

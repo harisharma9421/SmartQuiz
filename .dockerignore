@@ -1,0 +1,17 @@
+node_modules
+*/node_modules
+dist
+*/dist
+build
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+coverage
+logs
+*.log
+e2e
+.planning
+docs
+*.md

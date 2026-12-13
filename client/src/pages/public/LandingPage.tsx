@@ -23,6 +23,7 @@ import {
   Wifi,
   Zap,
 } from 'lucide-react';
+import { SpotlightCard } from '@/components/ui/SpotlightCard';
 import { pinCodeSchema, type QuizSummaryDto } from '@quizpulse/shared';
 import { QuizCard } from '@/components/quiz/QuizCard';
 import { Alert } from '@/components/ui/Alert';
@@ -705,116 +706,124 @@ export function LandingPage() {
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
-              <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm md:col-span-2">
-                <div>
-                  <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-primary-fixed px-2.5 py-1 text-xs font-bold text-on-primary-fixed">
-                    <Lock className="h-3.5 w-3.5" />
-                    Zero Answer Leakage
-                  </div>
-                  <h3 className="font-headline text-xl font-bold text-on-surface">
-                    Server-Authoritative Quiz Lifecycle
-                  </h3>
-                  <p className="mt-2 max-w-xl text-sm leading-relaxed text-on-surface-variant">
-                    Option truth values and explanations stay strictly in PostgreSQL until attempt
-                    finalization or live question reveal—preventing inspect-element or network cheating.
-                  </p>
-                </div>
-
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  {[
-                    { step: '01', title: 'Snapshot Order', desc: 'Shuffled per attempt, survives reload' },
-                    { step: '02', title: 'Idempotent Upsert', desc: 'Checked against server UTC deadline' },
-                    { step: '03', title: 'Atomic Grading', desc: 'Single tx awards score, XP & streak' },
-                  ].map((s) => (
-                    <div
-                      key={s.step}
-                      className="rounded-xl border border-outline-variant/40 bg-surface-container-low p-3.5"
-                    >
-                      <span className="font-mono text-xs font-bold text-primary">{s.step}</span>
-                      <p className="mt-1 font-headline text-sm font-bold text-on-surface">{s.title}</p>
-                      <p className="mt-0.5 text-xs text-on-surface-variant">{s.desc}</p>
+              <SpotlightCard className="p-7 shadow-sm md:col-span-2" spotlightColor="rgba(99, 102, 241, 0.2)">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-primary-fixed px-2.5 py-1 text-xs font-bold text-on-primary-fixed">
+                      <Lock className="h-3.5 w-3.5" />
+                      Zero Answer Leakage
                     </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm">
-                <div>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-secondary-fixed text-on-secondary-fixed">
-                    <Radio className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-headline text-xl font-bold text-on-surface">
-                    6-Digit PIN Multiplayer
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
-                    Low-latency Socket.IO <code className="font-mono text-primary">/live</code> rooms
-                    with speed + streak multipliers, auto-reveal, and reconnect state sync.
-                  </p>
-                </div>
-                <div className="mt-6 rounded-xl bg-surface-container-low px-3.5 py-2.5 font-mono text-xs text-on-surface-variant">
-                  multiplier = 0.5 + 0.5 × (remaining / total)
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm">
-                <div>
-                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-tertiary-fixed text-on-tertiary-fixed">
-                    <Award className="h-5 w-5" />
-                  </div>
-                  <h3 className="font-headline text-xl font-bold text-on-surface">
-                    Transactional XP Ledger
-                  </h3>
-                  <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
-                    Idempotency-keyed XP rewards drive level progression, daily learning streaks,
-                    achievements, and global rankings.
-                  </p>
-                </div>
-                <div className="mt-6 rounded-xl bg-surface-container-low px-3.5 py-2.5 font-mono text-xs text-tertiary">
-                  level = floor(sqrt(totalXp / 100)) + 1
-                </div>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-2xl border border-outline-variant/60 bg-surface-container-lowest p-7 shadow-sm md:col-span-2">
-                <div>
-                  <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-surface-container px-2.5 py-1 font-mono text-xs font-bold text-on-surface">
-                    <Terminal className="h-3.5 w-3.5 text-secondary" />
-                    Role-Isolated Workflows
-                  </div>
-                  <h3 className="font-headline text-xl font-bold text-on-surface">
-                    Unified Platform for Learners, Faculty &amp; Moderators
-                  </h3>
-                </div>
-
-                <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
-                  <div className="rounded-xl bg-surface-container-low p-4">
-                    <div className="flex items-center gap-2 font-headline text-sm font-bold text-on-surface">
-                      <Play className="h-4 w-4 text-primary" />
-                      Student Portal
-                    </div>
-                    <p className="mt-1 text-xs text-on-surface-variant">
-                      Dashboard telemetry, accuracy breakdowns, review history, and custom profiles.
+                    <h3 className="font-headline text-xl font-bold text-on-surface">
+                      Server-Authoritative Quiz Lifecycle
+                    </h3>
+                    <p className="mt-2 max-w-xl text-sm leading-relaxed text-on-surface-variant">
+                      Option truth values and explanations stay strictly in PostgreSQL until attempt
+                      finalization or live question reveal—preventing inspect-element or network cheating.
                     </p>
                   </div>
-                  <div className="rounded-xl bg-surface-container-low p-4">
-                    <div className="flex items-center gap-2 font-headline text-sm font-bold text-on-surface">
-                      <Layers className="h-4 w-4 text-secondary" />
-                      Instructor Studio
-                    </div>
-                    <p className="mt-1 text-xs text-on-surface-variant">
-                      Split-pane quiz builder, question bank cloning, and per-item diagnostics.
-                    </p>
-                  </div>
-                  <div className="rounded-xl bg-surface-container-low p-4">
-                    <div className="flex items-center gap-2 font-headline text-sm font-bold text-on-surface">
-                      <BarChart3 className="h-4 w-4 text-tertiary" />
-                      Admin &amp; Audit
-                    </div>
-                    <p className="mt-1 text-xs text-on-surface-variant">
-                      Content moderation queue, role enforcement, categories, and audit logs.
-                    </p>
+
+                  <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    {[
+                      { step: '01', title: 'Snapshot Order', desc: 'Shuffled per attempt, survives reload' },
+                      { step: '02', title: 'Idempotent Upsert', desc: 'Checked against server UTC deadline' },
+                      { step: '03', title: 'Atomic Grading', desc: 'Single tx awards score, XP & streak' },
+                    ].map((s) => (
+                      <div
+                        key={s.step}
+                        className="rounded-xl border border-outline-variant/40 bg-surface-container-low/80 p-3.5 transition-colors duration-200 hover:border-primary/40 hover:bg-surface-container"
+                      >
+                        <span className="font-mono text-xs font-bold text-primary">{s.step}</span>
+                        <p className="mt-1 font-headline text-sm font-bold text-on-surface">{s.title}</p>
+                        <p className="mt-0.5 text-xs text-on-surface-variant">{s.desc}</p>
+                      </div>
+                    ))}
                   </div>
                 </div>
-              </div>
+              </SpotlightCard>
+
+              <SpotlightCard className="p-7 shadow-sm" spotlightColor="rgba(6, 182, 212, 0.2)">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-secondary-fixed text-on-secondary-fixed transition-transform duration-300 group-hover:scale-105">
+                      <Radio className="h-5 w-5" />
+                    </div>
+                    <h3 className="font-headline text-xl font-bold text-on-surface">
+                      6-Digit PIN Multiplayer
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                      Low-latency Socket.IO <code className="font-mono text-primary">/live</code> rooms
+                      with speed + streak multipliers, auto-reveal, and reconnect state sync.
+                    </p>
+                  </div>
+                  <div className="mt-6 rounded-xl border border-outline-variant/30 bg-surface-container-low/80 px-3.5 py-2.5 font-mono text-xs text-on-surface-variant">
+                    multiplier = 0.5 + 0.5 × (remaining / total)
+                  </div>
+                </div>
+              </SpotlightCard>
+
+              <SpotlightCard className="p-7 shadow-sm" spotlightColor="rgba(245, 158, 11, 0.2)">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-tertiary-fixed text-on-tertiary-fixed transition-transform duration-300 group-hover:scale-105">
+                      <Award className="h-5 w-5" />
+                    </div>
+                    <h3 className="font-headline text-xl font-bold text-on-surface">
+                      Transactional XP Ledger
+                    </h3>
+                    <p className="mt-2 text-sm leading-relaxed text-on-surface-variant">
+                      Idempotency-keyed XP rewards drive level progression, daily learning streaks,
+                      achievements, and global rankings.
+                    </p>
+                  </div>
+                  <div className="mt-6 rounded-xl border border-outline-variant/30 bg-surface-container-low/80 px-3.5 py-2.5 font-mono text-xs text-tertiary">
+                    level = floor(sqrt(totalXp / 100)) + 1
+                  </div>
+                </div>
+              </SpotlightCard>
+
+              <SpotlightCard className="p-7 shadow-sm md:col-span-2" spotlightColor="rgba(99, 102, 241, 0.18)">
+                <div className="flex h-full flex-col justify-between">
+                  <div>
+                    <div className="mb-3 inline-flex items-center gap-2 rounded-lg bg-surface-container px-2.5 py-1 font-mono text-xs font-bold text-on-surface">
+                      <Terminal className="h-3.5 w-3.5 text-secondary" />
+                      Role-Isolated Workflows
+                    </div>
+                    <h3 className="font-headline text-xl font-bold text-on-surface">
+                      Unified Platform for Learners, Faculty &amp; Moderators
+                    </h3>
+                  </div>
+
+                  <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low/80 p-4 transition-colors duration-200 hover:border-primary/40 hover:bg-surface-container">
+                      <div className="flex items-center gap-2 font-headline text-sm font-bold text-on-surface">
+                        <Play className="h-4 w-4 text-primary" />
+                        Student Portal
+                      </div>
+                      <p className="mt-1 text-xs text-on-surface-variant">
+                        Dashboard telemetry, accuracy breakdowns, review history, and custom profiles.
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low/80 p-4 transition-colors duration-200 hover:border-secondary/40 hover:bg-surface-container">
+                      <div className="flex items-center gap-2 font-headline text-sm font-bold text-on-surface">
+                        <Layers className="h-4 w-4 text-secondary" />
+                        Instructor Studio
+                      </div>
+                      <p className="mt-1 text-xs text-on-surface-variant">
+                        Split-pane quiz builder, question bank cloning, and per-item diagnostics.
+                      </p>
+                    </div>
+                    <div className="rounded-xl border border-outline-variant/30 bg-surface-container-low/80 p-4 transition-colors duration-200 hover:border-tertiary/40 hover:bg-surface-container">
+                      <div className="flex items-center gap-2 font-headline text-sm font-bold text-on-surface">
+                        <BarChart3 className="h-4 w-4 text-tertiary" />
+                        Admin &amp; Audit
+                      </div>
+                      <p className="mt-1 text-xs text-on-surface-variant">
+                        Content moderation queue, role enforcement, categories, and audit logs.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </SpotlightCard>
             </div>
           </div>
         </section>

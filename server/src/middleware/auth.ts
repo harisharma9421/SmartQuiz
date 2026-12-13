@@ -12,7 +12,7 @@ export interface AccessTokenClaims {
 }
 
 export interface UserStatusLookup {
-  findUserStatusById(userId: string): Promise<'ACTIVE' | 'SUSPENDED' | null>;
+  findUserStatusById(userId: string): Promise<'ACTIVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED' | null>;
 }
 
 export function verifyAccessToken(token: string, secret: string = env.JWT_ACCESS_SECRET): AccessTokenClaims {
@@ -44,6 +44,12 @@ export function createAuthenticateMiddleware(
         if (status === 'SUSPENDED') {
           return next(Errors.accountSuspended());
         }
+        if (status === 'PENDING') {
+          return next(Errors.forbidden('Your account is awaiting Super Admin approval.'));
+        }
+        if (status === 'REJECTED') {
+          return next(Errors.forbidden('Your account registration was rejected.'));
+        }
       }
 
       req.user = {
@@ -62,6 +68,17 @@ export function createAuthenticateMiddleware(
   };
 }
 
+/**
+ * Blocks access to protected feature endpoints when the authenticated user
+ * has not set an email address in their profile.
+ */
+export const requireEmail: RequestHandler = (req, _res, next) => {
+  if (!req.user?.email?.trim()) {
+    return next(Errors.forbidden('Email ID is required in your profile before using this feature.'));
+  }
+  return next();
+};
+
 export function createOptionalAuthenticateMiddleware(
   userLookup?: UserStatusLookup,
   secret: string = env.JWT_ACCESS_SECRET,
@@ -76,7 +93,7 @@ export function createOptionalAuthenticateMiddleware(
       const claims = verifyAccessToken(token, secret);
       if (userLookup) {
         const status = await userLookup.findUserStatusById(claims.sub);
-        if (status !== 'ACTIVE') return next();
+        if (status !== 'ACTIVE' && status !== 'APPROVED') return next();
       }
       req.user = {
         id: claims.sub,

@@ -195,12 +195,21 @@ export function createInMemoryTestDeps(overrides?: {
     async findUserStatusById(id: string) {
       return users.get(id)?.status ?? null;
     }
+    setUserStatus(id: string, status: UserStatus) {
+      const u = users.get(id);
+      if (u) users.set(id, { ...u, status });
+    }
+    setUserRole(id: string, role: Role) {
+      const u = users.get(id);
+      if (u) users.set(id, { ...u, role });
+    }
     async createUser(input: {
       email: string;
       username: string;
       displayName: string;
       passwordHash: string;
       role: 'STUDENT' | 'INSTRUCTOR';
+      status?: 'ACTIVE' | 'PENDING' | 'APPROVED' | 'REJECTED' | 'SUSPENDED';
     }) {
       const u: UserRecord = {
         id: crypto.randomUUID(),
@@ -209,7 +218,7 @@ export function createInMemoryTestDeps(overrides?: {
         displayName: input.displayName,
         passwordHash: input.passwordHash,
         role: input.role,
-        status: 'ACTIVE',
+        status: input.status ?? 'ACTIVE',
         avatarUrl: null,
         country: null,
         age: null,
@@ -230,6 +239,7 @@ export function createInMemoryTestDeps(overrides?: {
     async updateProfile(
       userId: string,
       input: {
+        email?: string;
         username?: string;
         displayName?: string;
         country?: string | null;
@@ -252,7 +262,10 @@ export function createInMemoryTestDeps(overrides?: {
           }
         }
       }
-      const next = { ...u, ...input, preferences: input.preferences ?? u.preferences };
+      const definedPatch = Object.fromEntries(
+        Object.entries(input).filter(([, v]) => v !== undefined),
+      );
+      const next = { ...u, ...definedPatch, preferences: input.preferences ?? u.preferences };
       users.set(userId, next);
       return next;
     }

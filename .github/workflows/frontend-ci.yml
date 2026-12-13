@@ -1,0 +1,39 @@
+name: Frontend CI
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  frontend-ci:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Frontend Lint & Typecheck
+        run: npm run lint --workspace=@quizpulse/client
+
+      - name: Run Frontend Component & Integration Tests
+        run: npm run test --workspace=@quizpulse/client
+
+      - name: Build Frontend Production Bundle
+        env:
+          VITE_API_URL: /api/v1
+        run: npm run build --workspace=@quizpulse/client

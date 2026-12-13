@@ -128,6 +128,7 @@ export class UsersService {
 
     try {
       const updated = await this.repo.updateProfile(userId, {
+        email: input.email,
         username: input.username,
         displayName: input.displayName,
         country: input.country,

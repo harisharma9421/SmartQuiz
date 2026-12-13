@@ -105,14 +105,34 @@ export class AuthService {
     }
 
     const passwordHash = await argon2.hash(input.password, { type: argon2.argon2id });
+    const initialStatus = input.role === 'INSTRUCTOR' ? 'PENDING' : 'ACTIVE';
     const user = await this.repo.createUser({
       email: input.email,
       username: input.username,
       displayName: input.displayName,
       passwordHash,
       role: input.role,
+      status: initialStatus,
     });
     this.usernameEngine.onUsernameCreated(user.username);
+
+    if (input.role === 'INSTRUCTOR') {
+      return {
+        pendingApproval: true,
+        message:
+          'Your instructor account has been successfully registered and is awaiting Super Admin approval. You will receive access once your account is approved.',
+        accessToken: '',
+        rawRefreshToken: '',
+        user: {
+          id: user.id,
+          email: user.email,
+          username: user.username,
+          displayName: user.displayName,
+          role: user.role,
+          status: user.status,
+        },
+      } as AuthTokenResponseDto & { rawRefreshToken: string; pendingApproval?: boolean; message?: string };
+    }
 
     return this.issueTokenPair(user, meta);
   }
@@ -128,6 +148,12 @@ export class AuthService {
 
     if (user.status === 'SUSPENDED') {
       throw Errors.accountSuspended();
+    }
+    if (user.status === 'PENDING') {
+      throw Errors.forbidden('Your instructor account is awaiting Super Admin approval.');
+    }
+    if (user.status === 'REJECTED') {
+      throw Errors.forbidden('Your instructor account registration was rejected.');
     }
 
     const valid = await argon2.verify(user.passwordHash, input.password);

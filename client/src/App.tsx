@@ -6,6 +6,7 @@ import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { NotificationsPage } from '@/pages/account/NotificationsPage';
 import { ProfilePage } from '@/pages/account/ProfilePage';
 import { AdminConsolePage } from '@/pages/admin/AdminConsolePage';
+import { SuperAdminDashboardPage } from '@/pages/admin/SuperAdminDashboardPage';
 import { ForgotPasswordPage } from '@/pages/auth/ForgotPasswordPage';
 import { LoginPage } from '@/pages/auth/LoginPage';
 import { RegisterPage } from '@/pages/auth/RegisterPage';
@@ -86,6 +87,10 @@ export function AppRoutes() {
           <Route path="/attempts/:attemptId/review" element={<AttemptReviewPage />} />
           <Route path="/achievements" element={<AchievementsPage />} />
           <Route path="/analytics" element={<StudentAnalyticsPage />} />
+        </Route>
+
+        {/* Shared Authenticated Account Routes */}
+        <Route element={<ProtectedRoute />}>
           <Route path="/profile" element={<ProfilePage />} />
           <Route path="/notifications" element={<NotificationsPage />} />
         </Route>
@@ -99,10 +104,14 @@ export function AppRoutes() {
           <Route path="/instructor/question-bank" element={<QuestionBankPage />} />
         </Route>
 
-        {/* Admin Routes */}
-        <Route element={<ProtectedRoute allowedRoles={['ADMIN']} />}>
+        {/* Admin & Super Admin Routes */}
+        <Route element={<ProtectedRoute allowedRoles={['ADMIN', 'SUPER_ADMIN']} />}>
           <Route path="/admin" element={<AdminConsolePage initialTab="overview" />} />
           <Route path="/admin/users" element={<AdminConsolePage initialTab="users" />} />
+        </Route>
+
+        <Route element={<ProtectedRoute allowedRoles={['SUPER_ADMIN']} />}>
+          <Route path="/super-admin" element={<SuperAdminDashboardPage />} />
         </Route>
 
         <Route path="*" element={<Navigate to="/" replace />} />

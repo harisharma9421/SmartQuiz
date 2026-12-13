@@ -30,7 +30,12 @@ describe('QuizPulse End-to-End Quiz Engine, Gamification, Moderation & Live Mult
       password: 'Password123',
       role: 'INSTRUCTOR',
     });
-    const instToken = instReg.body.data.accessToken as string;
+    deps.authRepo.setUserStatus(instReg.body.data.user.id, 'APPROVED');
+    const instLogin = await request(app).post('/api/v1/auth/login').send({
+      emailOrUsername: 'prof_1',
+      password: 'Password123',
+    });
+    const instToken = instLogin.body.data.accessToken as string;
 
     const stuReg = await request(app).post('/api/v1/auth/register').send({
       email: 'alex@quizpulse.dev',
@@ -175,7 +180,12 @@ describe('QuizPulse End-to-End Quiz Engine, Gamification, Moderation & Live Mult
       password: 'Password123',
       role: 'INSTRUCTOR',
     });
-    const hostToken = instReg.body.data.accessToken as string;
+    deps.authRepo.setUserStatus(instReg.body.data.user.id, 'APPROVED');
+    const instLogin = await request(app).post('/api/v1/auth/login').send({
+      emailOrUsername: 'host_1',
+      password: 'Password123',
+    });
+    const hostToken = instLogin.body.data.accessToken as string;
     const catId = (await deps.categoryRepo.list(false))[0]!.id;
 
     const quizRes = await request(app)

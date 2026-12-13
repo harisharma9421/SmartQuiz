@@ -32,6 +32,8 @@ const envSchema = z.object({
   EMAIL_PASS: z.string().trim().min(1).optional(),
   SMTP_HOST: z.string().trim().min(1).default('smtp.gmail.com'),
   SMTP_PORT: z.coerce.number().int().min(1).max(65535).default(587),
+  SUPER_ADMIN_EMAIL: z.string().trim().email().optional(),
+  SUPER_ADMIN_PASSWORD: z.string().min(8).optional(),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

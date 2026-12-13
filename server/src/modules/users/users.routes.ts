@@ -6,8 +6,11 @@ import {
 } from '../../shared/index.js';
 import { Errors } from '../../lib/errors.js';
 import { asyncHandler, sendSuccess } from '../../lib/http.js';
+import { sendEmailVerificationOtp } from '../../lib/mailer.js';
 import { validateBody, validateQuery } from '../../middleware/validate.js';
 import type { UsersService } from './users.service.js';
+
+const emailOtpStore = new Map<string, { email: string; otp: string; expiresAt: number }>();
 
 export function createUsersRouter(
   usersService: UsersService,
@@ -44,6 +47,41 @@ export function createUsersRouter(
       if (!req.user) throw Errors.unauthorized();
       const profile = await usersService.getMyProfile(req.user.id);
       return sendSuccess(res, profile);
+    }),
+  );
+
+  router.post(
+    '/me/email/send-otp',
+    authenticate,
+    asyncHandler(async (req, res) => {
+      if (!req.user) throw Errors.unauthorized();
+      const targetEmail = (typeof req.body?.email === 'string' ? req.body.email : req.user.email)?.trim();
+      if (!targetEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(targetEmail)) {
+        throw Errors.validation('Please provide a valid email address.');
+      }
+      const otp = String(Math.floor(100000 + Math.random() * 900000));
+      emailOtpStore.set(req.user.id, {
+        email: targetEmail.toLowerCase(),
+        otp,
+        expiresAt: Date.now() + 10 * 60 * 1000,
+      });
+      await sendEmailVerificationOtp(targetEmail, otp);
+      return sendSuccess(res, { sent: true, email: targetEmail });
+    }),
+  );
+
+  router.post(
+    '/me/email/verify-otp',
+    authenticate,
+    asyncHandler(async (req, res) => {
+      if (!req.user) throw Errors.unauthorized();
+      const code = typeof req.body?.otp === 'string' ? req.body.otp.trim() : '';
+      const record = emailOtpStore.get(req.user.id);
+      if (!record || record.expiresAt < Date.now() || record.otp !== code) {
+        throw Errors.validation('Invalid or expired verification code.');
+      }
+      emailOtpStore.delete(req.user.id);
+      return sendSuccess(res, { verified: true, email: record.email });
     }),
   );
 

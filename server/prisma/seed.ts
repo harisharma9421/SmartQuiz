@@ -1118,6 +1118,24 @@ async function seed() {
     });
   }
 
+  const superAdminEmail = process.env.SUPER_ADMIN_EMAIL?.trim();
+  const superAdminPassword = process.env.SUPER_ADMIN_PASSWORD?.trim();
+  if (superAdminEmail && superAdminPassword) {
+    const superAdminHash = await argon2.hash(superAdminPassword, { type: argon2.argon2id });
+    await prisma.user.upsert({
+      where: { email: superAdminEmail },
+      update: { passwordHash: superAdminHash, role: 'SUPER_ADMIN', status: 'ACTIVE' },
+      create: {
+        email: superAdminEmail,
+        username: 'superadmin',
+        displayName: 'Super Admin',
+        passwordHash: superAdminHash,
+        role: 'SUPER_ADMIN',
+        status: 'ACTIVE',
+      },
+    });
+  }
+
   console.log('Seeded QuizPulse demo-ready dataset:', {
     admin: admin.email,
     instructor: instructor.email,

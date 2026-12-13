@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Zap } from 'lucide-react';
+import { Eye, EyeOff, Zap } from 'lucide-react';
 import { resetPasswordSchema, type ResetPasswordInput } from '@quizpulse/shared';
 import { Alert } from '@/components/ui/Alert';
 import { Button } from '@/components/ui/Button';
@@ -11,19 +11,35 @@ import { Input } from '@/components/ui/Input';
 import { ThemeToggle } from '@/components/ui/ThemeToggle';
 import { ApiClientError, apiFetch } from '@/lib/api';
 
+function evaluatePasswordStrength(pw: string): { score: number; label: string } {
+  if (!pw) return { score: 0, label: '' };
+  let score = 0;
+  if (pw.length >= 8) score += 25;
+  if (/[A-Z]/.test(pw)) score += 25;
+  if (/[a-z]/.test(pw)) score += 25;
+  if (/[0-9]/.test(pw)) score += 25;
+  const label = score >= 100 ? 'Strong' : score >= 75 ? 'Good' : score >= 50 ? 'Fair' : 'Weak';
+  return { score, label };
+}
+
 export function ResetPasswordPage() {
   const [searchParams] = useSearchParams();
   const [done, setDone] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
 
   const {
     register,
     handleSubmit,
+    watch,
     formState: { errors, isSubmitting },
   } = useForm<ResetPasswordInput>({
     resolver: zodResolver(resetPasswordSchema),
     defaultValues: { token: searchParams.get('token') ?? '' },
   });
+
+  const newPasswordValue = watch('newPassword') ?? '';
+  const pwStrength = evaluatePasswordStrength(newPasswordValue);
 
   async function onSubmit(values: ResetPasswordInput) {
     setError(null);
@@ -77,7 +93,42 @@ export function ResetPasswordPage() {
                 <label htmlFor="newPassword" className="mb-1.5 block text-sm font-medium">
                   New Password
                 </label>
-                <Input id="newPassword" type="password" {...register('newPassword')} />
+                <div className="relative">
+                  <Input
+                    id="newPassword"
+                    type={showPassword ? 'text' : 'password'}
+                    className="pr-10"
+                    {...register('newPassword')}
+                  />
+                  <button
+                    type="button"
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    onClick={() => setShowPassword((v) => !v)}
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-on-surface"
+                  >
+                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                  </button>
+                </div>
+                {newPasswordValue && (
+                  <div className="mt-2 space-y-1">
+                    <div className="flex justify-between text-[11px] font-semibold text-on-surface-variant">
+                      <span>Password Strength</span>
+                      <span>{pwStrength.label}</span>
+                    </div>
+                    <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-container-high">
+                      <div
+                        className={`h-full transition-all ${
+                          pwStrength.score >= 100
+                            ? 'bg-emerald-500'
+                            : pwStrength.score >= 50
+                              ? 'bg-amber-500'
+                              : 'bg-red-500'
+                        }`}
+                        style={{ width: `${pwStrength.score}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
                 {errors.newPassword && (
                   <p className="mt-1 text-xs text-error">{errors.newPassword.message}</p>
                 )}

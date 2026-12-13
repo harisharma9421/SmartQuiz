@@ -429,7 +429,7 @@ export function createReportsRouter(store: AdminStore, authenticate: RequestHand
 
 export function createAdminRouter(store: AdminStore, authenticate: RequestHandler): Router {
   const router = Router();
-  router.use(authenticate, requireRoles('ADMIN'));
+  router.use(authenticate, requireRoles('ADMIN', 'SUPER_ADMIN'));
 
   router.get(
     '/users',

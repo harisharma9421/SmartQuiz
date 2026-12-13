@@ -17,6 +17,7 @@ export function RegisterPage() {
   const navigate = useNavigate();
   const setSession = useAuthStore((s) => s.setSession);
   const [serverError, setServerError] = useState<string | null>(null);
+  const [pendingMessage, setPendingMessage] = useState<string | null>(null);
   const [serverSuggestions, setServerSuggestions] = useState<string[]>([]);
 
   const {
@@ -36,12 +37,22 @@ export function RegisterPage() {
 
   async function onSubmit(values: RegisterInput) {
     setServerError(null);
+    setPendingMessage(null);
     setServerSuggestions([]);
     try {
-      const data = await apiFetch<AuthTokenResponseDto>('/auth/register', {
+      const data = await apiFetch<
+        AuthTokenResponseDto & { pendingApproval?: boolean; message?: string }
+      >('/auth/register', {
         method: 'POST',
         body: JSON.stringify(values),
       });
+      if (data.pendingApproval) {
+        setPendingMessage(
+          data.message ??
+            'Your instructor account has been successfully registered and is awaiting Super Admin approval. You will receive access once your account is approved.',
+        );
+        return;
+      }
       setSession(data.accessToken, data.user);
       navigate(data.user.role === 'INSTRUCTOR' ? '/instructor' : '/dashboard', { replace: true });
     } catch (err) {
@@ -75,6 +86,7 @@ export function RegisterPage() {
         </CardHeader>
         <CardContent>
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4" noValidate>
+            {pendingMessage && <Alert variant="success">{pendingMessage}</Alert>}
             {serverError && <Alert variant="error">{serverError}</Alert>}
 
             <div>

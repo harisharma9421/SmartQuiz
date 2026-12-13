@@ -313,7 +313,7 @@ export function createAnalyticsRouter(store: AnalyticsStore, authenticate: Reque
 
   router.get(
     '/admin/overview',
-    requireRoles('ADMIN'),
+    requireRoles('ADMIN', 'SUPER_ADMIN'),
     asyncHandler(async (_req, res) => {
       const data = await store.getAdminOverview();
       return sendSuccess(res, data);

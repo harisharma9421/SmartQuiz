@@ -61,6 +61,13 @@ const NAV_BY_ROLE: Record<Role, NavItem[]> = {
     { label: 'Leaderboards', to: '/leaderboards', icon: Trophy },
     { label: 'Profile', to: '/profile', icon: UserCircle },
   ],
+  SUPER_ADMIN: [
+    { label: 'Super Admin Console', to: '/super-admin', icon: ShieldCheck },
+    { label: 'Moderation & Ops', to: '/admin', icon: Users },
+    { label: 'Explore Quizzes', to: '/explore', icon: Compass },
+    { label: 'Leaderboards', to: '/leaderboards', icon: Trophy },
+    { label: 'Profile', to: '/profile', icon: UserCircle },
+  ],
 };
 
 export function AppShell({ children }: { children: React.ReactNode }) {
